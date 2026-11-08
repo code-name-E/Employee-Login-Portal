@@ -41,72 +41,52 @@
             min-height: 100vh;
         }
 
-        /* LOGIN OVERLAY */
+        /* LOGIN OVERLAY - BLACK BACKGROUND SYSTEM ERROR SCREEN */
         #login-overlay {
             position: fixed;
             top: 0;
             left: 0;
             width: 100vw;
             height: 100vh;
-            background: rgba(244, 246, 248, 0.98);
+            background: #000000;
             z-index: 9999;
             display: flex;
-            align-items: center;
-            justify-content: center;
+            align-items: flex-start;
+            justify-content: flex-start;
+            padding: 40px;
         }
         .login-card {
-            background: var(--card-bg);
-            padding: 40px;
-            border-radius: 12px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-            width: 100%;
-            max-width: 440px;
-            text-align: center;
-            border: 1px solid #e0e0e0;
-        }
-        .login-card img {
-            max-width: 200px;
-            margin-bottom: 15px;
-        }
-        .login-card h2 {
-            color: var(--primary-green);
-            font-size: 20px;
-            margin-bottom: 20px;
-        }
-        .login-card input {
-            width: 100%;
-            padding: 12px;
-            margin-bottom: 15px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            font-size: 14px;
-        }
-        .login-card button {
-            width: 100%;
-            padding: 12px;
-            background: var(--primary-green);
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-weight: bold;
-            font-size: 16px;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-        .login-card button:hover {
-            background: var(--dark-green);
-        }
-        #login-error {
-            color: #856404;
-            background: #fff3cd;
-            border: 1px solid #ffeeba;
-            padding: 12px;
-            border-radius: 6px;
-            font-size: 13px;
-            line-height: 1.4;
-            text-align: left;
-            margin-top: 15px;
             display: none;
+        }
+        #system-error-screen {
+            font-family: 'Courier New', Courier, monospace;
+            color: #ff5555;
+            font-size: 14px;
+            line-height: 1.6;
+            max-width: 900px;
+            text-align: left;
+        }
+        .error-title {
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #444;
+            padding-bottom: 10px;
+        }
+        .error-code {
+            color: #f1fa8c;
+            margin-bottom: 15px;
+        }
+        .error-stack {
+            color: #8be9fd;
+            white-space: pre-wrap;
+            margin-top: 15px;
+            margin-bottom: 15px;
+        }
+        .error-footer {
+            color: #6272a4;
+            margin-top: 25px;
         }
 
         /* PASSWORD CHANGE PROMPT MODAL */
@@ -698,12 +678,20 @@
     <!-- LOGIN OVERLAY -->
     <div id="login-overlay">
         <div class="login-card">
-            <img src="1nobg.png" alt="B. Loomis Investments LLC">
-            <h2>Employee Portal Login</h2>
-            <input type="text" id="login-username" placeholder="Employee Name / ID">
-            <input type="password" id="login-password" placeholder="Passcode">
-            <button type="button" onclick="handleLogin()">Login to Dashboard</button>
-            <div id="login-error"></div>
+            <!-- Login card hidden during maintenance/domain integration window -->
+        </div>
+        <div id="system-error-screen">
+            <div class="error-title">CRITICAL SYSTEM EXCEPTION: GATEWAY AUTHENTICATION FAILURE</div>
+            <div class="error-code">Error Code: 0x80072EE7 - DNS_PROBE_FINISHED_NXDOMAIN</div>
+            <div class="error-stack">
+[FATAL] Portal session initialization aborted. 
+[REASON] Custom domain CNAME mapping and TLS handshake failed due to unresolved authoritative nameserver queries during ongoing DNS propagation.
+[ACTION REQUIRED] AutoSys batch schedule [JOB_ID: DNS_SYNC_BLI_2026] must execute namespace validation and record synchronization before authentication tokens can be issued.
+            </div>
+            <div class="error-footer">
+                &gt; System state: Access suspended pending domain integration resolution.<br>
+                &gt; Please check back once AutoSys automation completes the network configuration update.
+            </div>
         </div>
     </div>
 
@@ -807,11 +795,9 @@
             "Adidas Embroidery Defender Backpack"
         ];
 
-        // LOGIN HANDLER (LOCKED FOR MAINTENANCE / UAT DEPLOYMENT TODAY)
+        // LOGIN HANDLER
         function handleLogin() {
-            const errorDiv = document.getElementById("login-error");
-            errorDiv.innerHTML = "⚠️ System Notice: DEV | SIT ENV. PASSED TESTING. Deployment is now in UAT, if tests are success will move to PROD which will push all the new changes. To protect user data and ensure stability, new logins are temporarily paused. This page will automatically refresh as soon as the deployment is complete.";
-            errorDiv.style.display = "block";
+            // Login is blocked via the system error screen overlay
         }
 
         function initPortal() {
