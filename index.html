@@ -41,52 +41,66 @@
             min-height: 100vh;
         }
 
-        /* LOGIN OVERLAY - BLACK BACKGROUND SYSTEM ERROR SCREEN */
+        /* LOGIN OVERLAY */
         #login-overlay {
             position: fixed;
             top: 0;
             left: 0;
             width: 100vw;
             height: 100vh;
-            background: #000000;
+            background: rgba(244, 246, 248, 0.98);
             z-index: 9999;
             display: flex;
-            align-items: flex-start;
-            justify-content: flex-start;
-            padding: 40px;
+            align-items: center;
+            justify-content: center;
         }
         .login-card {
-            display: none;
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            border: 1px solid #e0e0e0;
         }
-        #system-error-screen {
-            font-family: 'Courier New', Courier, monospace;
-            color: #ff5555;
-            font-size: 14px;
-            line-height: 1.6;
-            max-width: 900px;
-            text-align: left;
+        .login-card img {
+            max-width: 200px;
+            margin-bottom: 15px;
         }
-        .error-title {
-            color: #ffffff;
-            font-size: 16px;
-            font-weight: bold;
+        .login-card h2 {
+            color: var(--primary-green);
+            font-size: 20px;
             margin-bottom: 20px;
-            border-bottom: 1px solid #444;
-            padding-bottom: 10px;
         }
-        .error-code {
-            color: #f1fa8c;
+        .login-card input {
+            width: 100%;
+            padding: 12px;
             margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
         }
-        .error-stack {
-            color: #8be9fd;
-            white-space: pre-wrap;
-            margin-top: 15px;
-            margin-bottom: 15px;
+        .login-card button {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary-green);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.2s;
         }
-        .error-footer {
-            color: #6272a4;
-            margin-top: 25px;
+        .login-card button:hover {
+            background: var(--dark-green);
+        }
+        #login-error {
+            color: #d32f2f;
+            font-size: 13px;
+            margin-top: 10px;
+            display: none;
         }
 
         /* PASSWORD CHANGE PROMPT MODAL */
@@ -678,20 +692,12 @@
     <!-- LOGIN OVERLAY -->
     <div id="login-overlay">
         <div class="login-card">
-            <!-- Login card hidden during maintenance/domain integration window -->
-        </div>
-        <div id="system-error-screen">
-            <div class="error-title">CRITICAL SYSTEM EXCEPTION: GATEWAY AUTHENTICATION FAILURE</div>
-            <div class="error-code">Error Code: 0x80072EE7 - DNS_PROBE_FINISHED_NXDOMAIN</div>
-            <div class="error-stack">
-[FATAL] Portal session initialization aborted. 
-[REASON] Custom domain CNAME mapping and TLS handshake failed due to unresolved authoritative nameserver queries during ongoing DNS propagation.
-[ACTION REQUIRED] AutoSys batch schedule [JOB_ID: DNS_SYNC_BLI_2026] must execute namespace validation and record synchronization before authentication tokens can be issued.
-            </div>
-            <div class="error-footer">
-                &gt; System state: Access suspended pending domain integration resolution.<br>
-                &gt; Please check back once AutoSys automation completes the network configuration update.
-            </div>
+            <img src="1nobg.png" alt="B. Loomis Investments LLC">
+            <h2>Employee Portal Login</h2>
+            <input type="text" id="login-username" placeholder="Employee Name">
+            <input type="password" id="login-password" placeholder="Password">
+            <button type="button" onclick="handleLogin()">Login to Dashboard</button>
+            <div id="login-error">Invalid credentials. Please try again.</div>
         </div>
     </div>
 
@@ -749,6 +755,340 @@
     </div>
 
     <script>
+/* B. Loomis Investments – Orientation tab controller (countdown, early access, confetti, load bar, completion) */
+(function(){
+const OPEN=new Date("October 26, 2026 08:00:00").getTime(), EARLY=OPEN-15*60*1000;
+// Fill these in to get an email when someone finishes (uses the EmailJS account already set up in the portal)
+const EMAILJS={serviceId:'',templateId:'',notifyEmail:''};
+let U,sec,timer,wired=false;
+const K=n=>'bli_orient_'+n+'_'+U.empId;
+const get=n=>{try{return JSON.parse(localStorage.getItem(K(n)))}catch(e){return null}};
+const set=(n,v)=>{try{localStorage.setItem(K(n),JSON.stringify(v))}catch(e){}};
+const $=s=>sec.querySelector(s);
+
+function css(){
+ if(document.getElementById('og-css'))return;
+ const st=document.createElement('style');st.id='og-css';
+ st.textContent=`
+ .og-btn{background:var(--primary-green);color:#fff;border:0;border-radius:8px;padding:13px 28px;font-weight:700;font-size:15px;cursor:pointer;margin-top:24px;animation:ogp 1.6s infinite}
+ .og-btn:hover{background:var(--dark-green)}
+ @keyframes ogp{0%,100%{box-shadow:0 0 0 0 rgba(46,125,50,.45)}50%{box-shadow:0 0 0 10px rgba(46,125,50,0)}}
+ #og-modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10008;display:flex;align-items:center;justify-content:center}
+ .og-card{background:#fff;border-top:5px solid var(--primary-green);border-radius:12px;padding:30px;max-width:520px;width:92%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+ .og-card h3{color:var(--dark-green);font-size:21px;margin-bottom:10px}
+ .og-card p{font-size:14.5px;line-height:1.55;margin-bottom:10px}
+ .og-bar{height:26px;border:2px solid var(--primary-green);border-radius:14px;background:#f1f8e9;overflow:hidden;margin:18px 0 8px;cursor:pointer}
+ .og-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4caf50,var(--primary-green))}
+ .og-hint{font-size:12px;color:var(--text-muted)}
+ #og-confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:10010}
+ .og-prog{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-size:13px;font-weight:700;color:var(--dark-green)}
+ .og-prog div{flex:1;height:10px;background:#e8f5e9;border-radius:6px;overflow:hidden}
+ .og-prog i{display:block;height:100%;background:var(--primary-green);transition:width .5s}
+ .og-frame{width:100%;height:calc(100vh - 190px);min-height:600px;border:1px solid #e0e0e0;border-radius:10px;background:#0d0f0c}
+ .og-done{text-align:center;max-width:620px;margin:0 auto;padding:10px}
+ .og-done .tick{width:70px;height:70px;border-radius:50%;background:var(--primary-green);color:#fff;font-size:36px;display:grid;place-items:center;margin:0 auto 14px}
+ .og-done ul{text-align:left;display:inline-block;font-size:13px;color:var(--text-muted);margin:10px 0}
+ .og-badge{margin-left:auto;font-size:11px;background:var(--primary-green);color:#fff;border-radius:10px;padding:1px 8px}`;
+ document.head.appendChild(st);
+}
+function badge(){
+ const n=document.querySelector('.nav-item[onclick*="orientation-tab"]');if(!n)return;
+ let b=n.querySelector('.og-badge');const p=get('pct')||0;
+ if(!p&&!get('done')){if(b)b.remove();return}
+ if(!b){b=document.createElement('span');b.className='og-badge';n.appendChild(b)}
+ b.textContent=get('done')?'✓ 100%':p+'%';
+}
+function head(){return '<div class="section-header"><h1>Orientation Portal</h1><p>Self-paced onboarding orientation session.</p></div>'}
+function render(){
+ const done=get('done');
+ if(done){
+  sec.innerHTML=head()+`<div class="card"><div class="og-done"><div class="tick">✓</div>
+   <h3 style="color:var(--dark-green);font-size:22px">Orientation complete</h3>
+   <div class="og-prog" style="margin-top:14px"><span>100%</span><div><i style="width:100%"></i></div></div>
+   <p style="font-size:13px;color:var(--text-muted)">Completed on <strong>${done.at}</strong></p>
+   <p style="margin-top:14px;font-size:14px"><strong>Reminder:</strong> sign these in DocuSign by Wednesday, October 28th.</p>
+   <ul><li>Employee NDA</li><li>Emergency Contact</li><li>Land Analysis Department Operating Manual</li><li>LSA, BOA JV Commission</li><li>Company Equipment</li><li>Conflict of Interest</li><li>Release of Employment</li><li>Request for Background Check</li></ul></div></div>`;
+  return;
+ }
+ if(get('started')){
+  const p=get('pct')||0,q=new URLSearchParams({name:U.name,role:U.role}).toString();
+  sec.innerHTML=head()+`<div class="og-prog"><span id="og-pct">${p}%</span><div><i id="og-fill" style="width:${p}%"></i></div></div><iframe class="og-frame" src="orientation.html?${q}" title="Orientation"></iframe>`;
+  return;
+ }
+ sec.innerHTML=head()+`<div class="card"><div class="orientation-card-wrapper">
+  <i class="fa-solid fa-compass"></i>
+  <h3 style="color:var(--dark-green);font-size:22px;margin-bottom:15px">Self-Paced Orientation Session</h3>
+  <div class="orientation-locked-banner" id="og-banner"></div>
+  <p style="font-size:14px;color:var(--text-muted);margin-bottom:25px;font-weight:600" id="og-cdlabel">Countdown to Orientation Access:</p>
+  <div class="countdown-grid">${['Days','Hours','Minutes','Seconds'].map((l,i)=>`<div class="countdown-box-item"><div class="countdown-number" id="og-c${i}">--</div><div class="countdown-label">${l}</div></div>`).join('')}</div>
+  <div id="og-action"></div></div></div>`;
+ tick();
+}
+function tick(){
+ if(!$('#og-banner'))return;
+ const now=Date.now(),d=Math.max(0,OPEN-now),v=[Math.floor(d/864e5),Math.floor(d%864e5/36e5),Math.floor(d%36e5/6e4),Math.floor(d%6e4/1e3)];
+ v.forEach((x,i)=>$('#og-c'+i).textContent=String(x).padStart(2,'0'));
+ const b=$('#og-banner'),a=$('#og-action');
+ if(now<EARLY){b.innerHTML='<i class="fa-solid fa-lock"></i> It is locked until Orientation begins on October 26th at 8:00 AM.';a.innerHTML='';return}
+ b.style.cssText='background:#e8f5e9;color:#1b5e20;border-color:#c8e6c9';
+ b.innerHTML='<i class="fa-solid fa-lock-open"></i> '+(now<OPEN?'Early access is open. Orientation officially begins at 8:00 AM.':'Orientation is open. Begin whenever you are ready.');
+ if(now>=OPEN)$('#og-cdlabel').style.display='none';
+ const txt=now<OPEN?'Access Orientation Early':'Begin Orientation';
+ if(!a.firstChild){const btn=document.createElement('button');btn.className='og-btn';btn.onclick=start;a.appendChild(btn)}
+ if(a.firstChild.textContent!==txt)a.firstChild.textContent=txt;
+}
+function confetti(){
+ const c=document.createElement('canvas');c.id='og-confetti';c.width=innerWidth;c.height=innerHeight;document.body.appendChild(c);
+ const x=c.getContext('2d'),cols=['#2e7d32','#7dc242','#c8e6c9','#fbc02d','#ffffff','#1b5e20'];
+ const P=Array.from({length:180},()=>({x:innerWidth/2,y:innerHeight*.45,vx:(Math.random()-.5)*18,vy:-Math.random()*16-4,w:6+Math.random()*6,h:4+Math.random()*5,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[Math.random()*cols.length|0]}));
+ let t0;(function f(t){t0=t0||t;const e=t-t0;x.clearRect(0,0,c.width,c.height);
+  P.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.r+=p.vr;x.save();x.globalAlpha=Math.max(0,1-e/4200);x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});
+  e<4200?requestAnimationFrame(f):c.remove()})(0);
+}
+function start(){
+ confetti();
+ const m=document.createElement('div');m.id='og-modal';
+ m.innerHTML=`<div class="og-card"><h3>Good Morning ${U.name}</h3>
+  <p>Congratulations on joining the team! We are excited to have you onboard and are ready to get this going.</p>
+  <p>Thank you for your patience. If you’re ready to begin Orientation, hover over the bar below.</p>
+  <div class="og-bar" tabindex="0" role="progressbar" aria-label="Hover to begin orientation"><i></i></div>
+  <div class="og-hint">Hover over the bar to load Orientation (on a touchscreen, press and hold)</div></div>`;
+ document.body.appendChild(m);
+ const bar=m.querySelector('.og-bar'),fill=bar.firstChild;let p=0,raf,last;
+ const step=t=>{last=last||t;p=Math.min(100,p+(t-last)/25);last=t;fill.style.width=p+'%';
+  if(p>=100){m.remove();set('started',true);render();return}raf=requestAnimationFrame(step)};
+ const go=()=>{cancelAnimationFrame(raf);last=0;raf=requestAnimationFrame(step)},stop=()=>cancelAnimationFrame(raf);
+ bar.onmouseenter=go;bar.onmouseleave=stop;bar.onfocus=go;bar.onblur=stop;
+ bar.ontouchstart=e=>{e.preventDefault();go()};bar.ontouchend=stop;
+}
+function onMsg(e){
+ if(e.origin!==location.origin||!e.data||!U)return;const d=e.data;
+ if(d.type==='orientation-progress'&&!get('done')){set('pct',d.pct);badge();const f=document.getElementById('og-fill');if(f){f.style.width=d.pct+'%';document.getElementById('og-pct').textContent=d.pct+'%'}}
+ if(d.type==='orientation-complete'&&!get('done')){
+  set('done',{at:d.completedAt});set('pct',100);badge();render();
+  if(EMAILJS.serviceId&&window.emailjs)emailjs.send(EMAILJS.serviceId,EMAILJS.templateId,{to_email:EMAILJS.notifyEmail,employee_name:U.name,employee_role:U.role,employee_id:U.empId,completed_at:d.completedAt}).catch(()=>{});
+ }
+}
+window.initOrientation=function(user){
+ U=user;sec=document.getElementById('orientation-tab');if(!sec)return;
+ css();badge();render();clearInterval(timer);timer=setInterval(tick,1000);
+ if(!wired){addEventListener('message',onMsg);wired=true}
+};
+})();
+
+    </script>
+    <script>
+/* ===== Audra portal tabs: live dashboard, clock, payroll, calendar, directory, training, settings ===== */
+(function(){
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const SUPPORT={email:'eliannaf.ef@gmail.com',phone:'(704) 471-8631'};
+let U,E,view='week';
+const jget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const $$$=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const pad=n=>String(n).padStart(2,'0'),dl=d=>d.toLocaleDateString('en-US',{weekday:'short',month:'numeric',day:'numeric'});
+const hrs=ms=>(ms/36e5).toFixed(2);
+/* ---- test data (replace when the EOD database is connected) ---- */
+let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+const dist=(t,n)=>{const a=Array(n).fill(0);for(let i=0;i<t;i++)a[Math.floor(rnd()*n)]++;return a};
+const WD=[];{const d=new Date();d.setHours(0,0,0,0);while(WD.length<22){if(d.getDay()%6)WD.unshift(new Date(d));d.setDate(d.getDate()-1)}}
+const Z=()=>Array(22).fill(0);
+const D={sourced:Z(),matched:Z(),sent:Z(),prog:Z(),close:Z(),comm:Z()}; // fill from the EOD database when it is connected
+const R=()=>view==='day'?[21]:view==='week'?[17,18,19,20,21]:[...Array(22).keys()];
+const sum=k=>R().reduce((a,i)=>a+D[k][i],0);
+const ST=['Oak Hollow Rd','Pine Ridge Ln','Cedar Creek Dr','Magnolia Ave','Ridgeview Ct','Old Mill Rd','Harbor Pointe Dr','Maple Grove Ln'],CT=['Raleigh, NC','Durham, NC','Charlotte, NC','Wilmington, NC','Fayetteville, NC'];
+const LBL={sourced:'Properties sourced',matched:'Match buy box criteria',sent:'Sent to owner (pipeline escalation)',prog:'Deals in progression to close',close:'Official closes',comm:'Commission earned',bb:'Buy boxes working'};
+/* ---- css ---- */
+function css(){
+ if($('#ap-css'))return;
+ const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap';document.head.appendChild(l);
+ const s=document.createElement('style');s.id='ap-css';s.textContent=`
+ .ld{background:#0d0f0c;color:#eef1ea;border-radius:14px;padding:26px;font-family:Inter,'Segoe UI',sans-serif}
+ .ld h1,.ld h2{font-family:Fraunces,Georgia,serif;font-weight:600;color:#eef1ea}.ld h1{font-size:28px;margin-bottom:4px}.ld h2{font-size:19px;margin:6px 0 12px}
+ .ld p,.ld li,.ld td,.ld th,.ld label,.ld small{color:#a3ab9a;font-size:14px}.ld b{color:#eef1ea}
+ .ld .c{background:#151813;border:1px solid #262b22;border-radius:12px;padding:18px;margin-bottom:14px}
+ .ld .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+ .ld .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+ .ld .st{background:#151813;border:1px solid #262b22;border-left:3px solid #7dc242;border-radius:10px;padding:14px;text-align:left;color:#eef1ea;cursor:pointer;transition:.2s}
+ .ld .st:hover{border-color:#7dc242;transform:translateY(-2px)}.ld .st b{display:block;font:600 30px Fraunces,Georgia,serif}.ld .st span{font-size:13px;color:#a3ab9a}
+ .ld .bt{background:#7dc242;color:#10200a;border:0;border-radius:8px;padding:10px 20px;font-weight:700;cursor:pointer}.ld .bt.out{background:#c0503a;color:#fff}.ld .bt.gh{background:none;border:1px solid #262b22;color:#eef1ea}
+ .ld .tabs{display:flex;gap:8px;margin:12px 0}.ld .tabs button{background:#151813;border:1px solid #262b22;color:#eef1ea;border-radius:8px;padding:7px 16px;cursor:pointer}.ld .tabs .on{background:#7dc242;color:#10200a;border-color:#7dc242;font-weight:700}
+ .ld input,.ld select,.ld textarea{background:#0d0f0c;border:1px solid #262b22;color:#eef1ea;border-radius:8px;padding:9px;width:100%;font-size:14px}
+ .ld table{width:100%;border-collapse:collapse}.ld td,.ld th{padding:9px;border-bottom:1px solid #262b22;text-align:left}
+ .fn{display:flex;align-items:center;gap:10px;margin-bottom:8px;cursor:pointer}.fn span{width:150px;font-size:12px;color:#a3ab9a}.fn i{display:block;height:22px;background:linear-gradient(90deg,#4f8a22,#7dc242);border-radius:5px;min-width:4px;transition:width .6s}.fn em{font-style:normal;color:#eef1ea;font-size:13px}
+ .tr{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:10px}.tr div{flex:1;display:flex;align-items:flex-end;gap:2px;height:100%;cursor:pointer}.tr i{flex:1;display:block;border-radius:3px 3px 0 0;background:#7dc242}.tr i+i{background:#4f8a22}
+ .lab{display:flex;gap:6px}.lab small{flex:1;text-align:center;font-size:10px}
+ #ap-tip{position:fixed;z-index:10020;background:#1b2615;border:1px solid #7dc242;color:#eef1ea;padding:6px 10px;border-radius:6px;font-size:12px;pointer-events:none;display:none}
+ #ap-modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10012;display:flex;align-items:center;justify-content:center}#ap-modal .ld{max-width:520px;width:92%;max-height:80vh;overflow:auto}
+ .ap-b{display:inline-block;border-radius:10px;padding:2px 10px;font-size:11px;font-weight:700}.ap-g{background:#e8f5e9;color:#1b5e20}.ap-y{background:#fff3cd;color:#856404}
+ .cal{width:100%;border-collapse:collapse;table-layout:fixed;min-width:560px}.cal th{background:#1b2615;color:#7dc242;padding:9px;font-size:12px;border:1px solid #262b22}.cal td{border:1px solid #262b22;height:104px;vertical-align:top;padding:5px;font-size:11px;background:#151813;color:#a3ab9a}.cal td b{color:#eef1ea;font-size:12px}.cal .x{background:#0d0f0c}.cal .wk{background:#12150f}
+ .hl{display:block;margin-top:3px;padding:2px 5px;border-radius:4px;font-size:10px;font-weight:600}.hl.h{background:#1b2615;color:#9bd668;border-left:3px solid #7dc242}.hl.c{background:#2a1713;color:#e8907b;border-left:3px solid #c0503a}
+ .rb{display:block;height:4px;border-radius:2px;margin-top:3px}.cnav{display:flex;justify-content:space-between;align-items:center;margin:14px 0}.cnav h2{margin:0!important}
+ .rbs{display:flex;gap:2px;margin-top:3px}.rbs i{flex:1;height:5px;border-radius:2px;display:block}.key{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px}.key span{display:flex;align-items:center;gap:7px;font-size:13px;color:#a3ab9a}.key i{width:14px;height:14px;border-radius:3px;display:inline-block}
+ .tm{border:1px solid #e0e0e0;border-radius:8px;margin-bottom:8px;background:#fafafa}.tm div{display:none;padding:0 14px 12px;font-size:12.5px;color:var(--text-dark)}.tm.open div{display:block}.tm.open{border-color:var(--primary-green)}.tm{cursor:pointer}
+ .tree1{text-align:center}.pc{display:inline-block;vertical-align:top;margin:6px 8px;text-align:center}.avs{max-width:170px;margin:0 auto}.av{display:inline-flex;width:46px;height:46px;border-radius:50%;background:#1b2615;border:2px solid #4f8a22;margin:4px;overflow:hidden;align-items:flex-end;justify-content:center}.av svg{width:100%;fill:#4f8a22}.nb{display:inline-block;background:#151813;border:1px solid #262b22;border-radius:8px;padding:8px 14px;margin:5px;color:#eef1ea;font-size:13px}.nb.top{border:2px solid #7dc242;background:#1b2615}.rowb{border-top:2px solid #262b22;margin-top:10px;padding-top:6px}
+ .ld h1 i,.ld h2 i{color:#7dc242;margin-right:10px;font-size:.8em}
+ .tab-section:not(#orientation-tab) .section-header h1{font-family:Fraunces,Georgia,serif;font-weight:600;color:#1b2615;font-size:28px;padding-bottom:8px;border-bottom:3px solid #7dc242;display:inline-block;margin-bottom:6px}
+ .tab-section:not(#orientation-tab) .section-header h1 i{color:#4f8a22;margin-right:10px;font-size:.8em}
+ .tab-section:not(#orientation-tab) .card{border-radius:12px}
+ .tab-section:not(#orientation-tab) .card>h3{font-family:Fraunces,Georgia,serif;font-weight:600;color:#1b2615!important}
+ .tab-section:not(#orientation-tab) .card>h3 i{color:#4f8a22}`;
+ document.head.appendChild(s);
+ const t=document.createElement('div');t.id='ap-tip';document.body.appendChild(t);
+ document.addEventListener('mousemove',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');t.style.display=el?'block':'none';if(el){t.textContent=el.dataset.tip;t.style.left=e.clientX+14+'px';t.style.top=e.clientY+14+'px'}});
+}
+function sec(id,html,keep){let s=document.getElementById(id);if(!s){s=document.createElement('section');s.id=id;s.className='tab-section';$('#main-content-area').appendChild(s)}s.innerHTML=html;return s}
+const W=h=>'<div class="ld">'+h+'</div>';
+/* ---- clock ---- */
+const CK=()=>jget('bli_clock_'+E,{on:null,log:[]});
+function clockToggle(){const c=CK();if(c.on){c.log.push({i:c.on,o:Date.now()});c.on=null}else c.on=Date.now();jset('bli_clock_'+E,c);clockUI();payUI()}
+function weekStart(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-d.getDay());return d.getTime()}
+function weekMs(){const c=CK(),w=weekStart();return c.log.filter(x=>x.i>=w).reduce((a,x)=>a+x.o-x.i,0)+(c.on&&c.on>=w?Date.now()-c.on:0)}
+function clockUI(){
+ const c=CK();
+ $$('.ck-btn').forEach(b=>{b.textContent=c.on?'Clock out':'Clock in';b.className='bt ck-btn'+(c.on?' out':'')});
+ $$('.ck-st').forEach(e=>e.textContent=c.on?'Clocked in since '+new Date(c.on).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' ('+hrs(Date.now()-c.on)+' hrs)':'Not clocked in');
+ const t=$('#ck-today');if(t){const td=new Date().setHours(0,0,0,0),tm=x=>new Date(x).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),tr=i=>`<button class="ck-del" data-i="${i}" title="Delete entry" style="background:none;border:0;color:#c0503a;cursor:pointer;font-size:15px"><i class="fa-solid fa-trash"></i></button>`;
+  const rows=c.log.map((x,i)=>({x,i})).filter(o=>o.x.i>=td).map(o=>`<tr><td>${tm(o.x.i)}</td><td>${tm(o.x.o)}</td><td>${hrs(o.x.o-o.x.i)}</td><td>${tr(o.i)}</td></tr>`).join('')+(c.on?`<tr><td>${tm(c.on)}</td><td>in progress</td><td>${hrs(Date.now()-c.on)}</td><td>${tr('on')}</td></tr>`:'');
+  t.innerHTML=rows||'<tr><td colspan=4>No time recorded today.</td></tr>'}
+ const w=$('#ck-week');if(w){const days={};c.log.forEach(x=>{if(x.i>=weekStart()){const k=new Date(x.i).toDateString();days[k]=(days[k]||0)+x.o-x.i}});
+  w.innerHTML=Object.keys(days).length?Object.keys(days).map(k=>`<tr><td>${k}</td><td>${hrs(days[k])}</td></tr>`).join(''):'<tr><td colspan=2>No time recorded this week.</td></tr>'}
+ $$('.ck-wk').forEach(e=>e.textContent=hrs(weekMs()))
+}
+/* ---- dashboard ---- */
+function modal(h){const m=document.createElement('div');m.id='ap-modal';m.innerHTML=W(h+'<button class="bt" style="margin-top:12px">Close</button>');m.onclick=e=>{if(e.target===m||e.target.tagName==='BUTTON')m.remove()};document.body.appendChild(m)}
+function detail(k){
+ const idx=R(),rows=[];
+ if(k==='bb')return modal('<h2>Buy boxes</h2><p>No buy box assigned yet.</p>');
+ idx.forEach(i=>{for(let n=0;n<D[k==='comm'?'close':k][i];n++)rows.push(`${dl(WD[i])}: ${100+(i*37+n*53)%900} ${ST[(i+n)%8]}, ${CT[(i*3+n)%5]}`+(k==='comm'?' (+$400)':''))});
+ modal(`<h2>${LBL[k]}</h2>`+(rows.length?'<ul style="padding-left:18px">'+rows.map(r=>'<li>'+r+'</li>').join('')+'</ul>':'<p>No records in this period.</p>'))
+}
+function drawDash(){
+ const names=['sourced','matched','sent','prog','close'],S=Object.fromEntries(names.map(k=>[k,sum(k)])),comm=sum('comm'),mx=Math.max(S.sourced,1);
+ $('#ld-view').innerHTML=['day','week','month'].map(v=>`<button class="${v===view?'on':''}" data-v="${v}">${v[0].toUpperCase()+v.slice(1)}</button>`).join('');
+ $('#ld-stats').innerHTML=[...names,'comm','bb'].map(k=>`<button class="st" data-k="${k}"><b>${k==='comm'?$$$(comm):k==='bb'?0:S[k]}</b><span>${LBL[k]}</span></button>`).join('');
+ $('#ld-fn').innerHTML=names.map(k=>`<div class="fn" data-k="${k}" data-tip="${LBL[k]}: ${S[k]}. Click for details"><span>${LBL[k].split(' (')[0]}</span><i style="width:${S[k]/mx*70}%"></i><em>${S[k]}</em></div>`).join('');
+ const r=R(),m=Math.max(1,...r.map(i=>D.sourced[i]));
+ $('#ld-tr').innerHTML=r.map(i=>`<div data-k="sourced" data-tip="${dl(WD[i])}: ${D.sourced[i]} sourced, ${D.matched[i]} matched, ${D.close[i]} closes"><i style="height:${D.sourced[i]/m*100}%"></i><i style="height:${D.matched[i]/m*100}%"></i></div>`).join('');
+ $('#ld-trc').style.display=view==='month'?'none':'block';$('#ld-g2').style.gridTemplateColumns=view==='month'?'1fr':'';
+ $('#ld-lab').innerHTML=r.length>1?r.map(i=>`<small>${WD[i].getMonth()+1}/${WD[i].getDate()}</small>`).join(''):'';
+}
+function dashboard(){
+ const n=jget('bli_notif_v2_'+E,{read:false});
+ $('#dashboard-tab').innerHTML=W(`<h1><i class="fa-solid fa-chart-line"></i>Welcome back, ${U.name.split(' ')[0]}</h1><p>Your live performance dashboard.</p>
+ <div class="c" style="margin-top:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><button class="bt ck-btn"></button><span class="ck-st"></span><button class="bt gh" id="ntb" style="margin-left:auto">Notifications ${n.read?'':'<span class="ap-b ap-g">4</span>'}</button></div>
+ <div class="c" id="ntp" style="display:none"><h2><i class="fa-solid fa-bell"></i>Notifications</h2><ul style="padding-left:18px;line-height:1.8"><li>Orientation complete. Welcome to the team!</li><li>Your status is On-hold until your availability is received.</li><li>New holiday bonus eligibility details have been posted under your Payroll tab</li><li>B. Loomis Investments is closed from December 23rd - January 4th. HAPPY HOLIDAYS!</li></ul><button class="bt gh" id="ntx">Collapse</button></div>
+ <div class="tabs" id="ld-view"></div><div class="g" id="ld-stats"></div>
+ <div class="g2" id="ld-g2"><div class="c"><h2><i class="fa-solid fa-filter"></i>Pipeline funnel</h2><div id="ld-fn"></div></div><div class="c" id="ld-trc"><h2><i class="fa-solid fa-chart-column"></i>Daily sourced vs. matched</h2><div class="tr" id="ld-tr"></div><div class="lab" id="ld-lab"></div></div></div>
+ <p><small>Hover for quick numbers, click any card or bar for the full list.</small></p>`);
+ const s=$('#dashboard-tab');
+ s.onclick=e=>{const v=e.target.closest('[data-v]'),k=e.target.closest('[data-k]');
+  if(v){view=v.dataset.v;drawDash()}else if(k)detail(k.dataset.k);
+  else if(e.target.closest('#ntb')){const p=$('#ntp');p.style.display=p.style.display==='none'?'block':'none';jset('bli_notif_v2_'+E,{read:true});$('#ntb span')&&$('#ntb span').remove()}
+  else if(e.target.closest('#ntx'))$('#ntp').style.display='none';
+  else if(e.target.closest('.ck-btn'))clockToggle()};
+ drawDash();
+}
+/* ---- clock tab ---- */
+function clockTab(){
+ sec('clock-tab',W(`<h1><i class="fa-solid fa-clock"></i>Clock In / Out</h1><p>Your recorded work time.</p><div class="c" style="margin-top:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><button class="bt ck-btn"></button><span class="ck-st"></span><span style="margin-left:auto">This week: <b class="ck-wk">0.00</b> hrs</span></div>
+ <div class="g2"><div class="c"><h2><i class="fa-solid fa-calendar-day"></i>Today</h2><table><tr><th>In</th><th>Out</th><th>Hours</th><th></th></tr><tbody id="ck-today"></tbody></table></div><div class="c"><h2><i class="fa-solid fa-calendar-week"></i>This week (Sun to Sat)</h2><table><tr><th>Day</th><th>Hours</th></tr><tbody id="ck-week"></tbody></table></div></div>`)).onclick=e=>{const d=e.target.closest('.ck-del');if(d){if(!confirm('Delete this time entry?'))return;const c=CK();if(d.dataset.i==='on')c.on=null;else c.log.splice(+d.dataset.i,1);jset('bli_clock_'+E,c);clockUI();payUI();return}if(e.target.closest('.ck-btn'))clockToggle()};
+}
+/* ---- payroll ---- */
+function payUI(){const e=$('#pay-wk');if(e)e.textContent=hrs(weekMs());calc()}
+function calc(){const g=id=>parseFloat($('#'+id)?.value)||0,o=$('#pc-out');if(!o)return;const gross=g('pc-h')*g('pc-r'),f=gross*g('pc-f')/100,s=gross*g('pc-s')/100,fi=gross*.0765;
+ o.innerHTML=`<tr><td>Gross pay</td><td>${$$$(+gross.toFixed(2))}</td></tr><tr><td>Federal (est.)</td><td>-${$$$(+f.toFixed(2))}</td></tr><tr><td>Social Security + Medicare (7.65%)</td><td>-${$$$(+fi.toFixed(2))}</td></tr><tr><td>NC state (est.)</td><td>-${$$$(+s.toFixed(2))}</td></tr><tr><td><b>Estimated take-home</b></td><td><b>${$$$(+(gross-f-fi-s).toFixed(2))}</b></td></tr>`}
+const PT=()=>jget('bli_pto_'+E,[]).map((x,i)=>({id:x.id||'r'+i,a:x.a,b:x.b,n:x.n||'',at:x.at||null,status:x.status||'Pending',days:x.days||ptDays(x.a,x.b)}));
+const ptDays=(a,b)=>{let n=0;for(let d=new Date(a+'T12:00');d<=new Date(b+'T12:00');d.setDate(d.getDate()+1)){const k=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;if(d.getDay()%6&&!CLOSED.has(k)&&!HOL[k])n++}return n};
+const ptUsed=l=>l.filter(x=>x.status!=='Cancelled').reduce((a,x)=>a+x.days,0);
+let ptOpen=null,ptEdit=null;
+function ptLog(l){
+ if(!l.length)return '<p>No time off requested yet.</p>';
+ const R=12-ptUsed(l),fm=x=>new Date(x+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+ return '<table><tr><th>Dates</th><th>Days</th><th>Status</th><th></th></tr>'+[...l].reverse().map(x=>{
+  const act=x.status==='Pending'?`<button class="bt gh" data-pt="edit" data-id="${x.id}">Change dates</button> <button class="bt gh" data-pt="cancel" data-id="${x.id}">Cancel</button>`:'';
+  const st=x.status==='Cancelled'?'<span class="ap-b" style="background:#2a1713;color:#e8907b">Cancelled</span>':`<span class="ap-b ${x.status==='Approved'?'ap-g':'ap-y'}">${x.status}</span>`;
+  let row=`<tr data-pt="row" data-id="${x.id}" style="cursor:pointer"><td>${fm(x.a)} to ${fm(x.b)}</td><td>${x.days}</td><td>${st}</td><td>${act}</td></tr>`;
+  if(ptOpen===x.id)row+=`<tr><td colspan="4"><p>Submitted: <b>${x.at?new Date(x.at).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'}):'n/a'}</b><br>Days in this request: <b>${x.days}</b><br>Total PTO days used or pending: <b>${ptUsed(l)}</b><br>PTO days remaining: <b>${R}</b></p>${x.n?'<p>Note: '+x.n+'</p>':''}`+(ptEdit===x.id?`<div class="g2" style="margin-top:8px"><div><label>From</label><input type="date" id="pe-a" value="${x.a}"></div><div><label>To</label><input type="date" id="pe-b" value="${x.b}"></div></div><button class="bt" data-pt="save" data-id="${x.id}" style="margin-top:8px">Save new dates</button>`:'')+'</td></tr>';
+  return row}).join('')+'</table>'}
+function ptClick(e){
+ const t=e.target.closest('[data-pt]');if(!t)return;const l=PT(),x=l.find(y=>y.id===t.dataset.id),k=t.dataset.pt;
+ if(k==='row'){ptOpen=ptOpen===x.id?null:x.id;ptEdit=null}
+ else if(k==='edit'){ptOpen=x.id;ptEdit=x.id}
+ else if(k==='cancel'){if(!confirm('Cancel this time off request?'))return;x.status='Cancelled';jset('bli_pto_'+E,l)}
+ else if(k==='save'){const a=$('#pe-a').value,b=$('#pe-b').value;if(!a||!b||b<a)return alert('Please choose valid dates.');const d=ptDays(a,b);if(!d)return alert('That range has no work days.');if(d>12-(ptUsed(l)-x.days))return alert('That is more PTO than you have available.');x.a=a;x.b=b;x.days=d;ptEdit=null;jset('bli_pto_'+E,l)}
+ payroll();
+}
+function payroll(){
+ const pto=PT(),ws=new Date(weekStart()),we=new Date(weekStart()+6*864e5),f=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+ const stubs='<tr><td colspan="4">No paystubs yet.</td></tr>';
+ const ps=sec('payroll-tab',W(`<h1><i class="fa-solid fa-money-check-dollar"></i>Payroll</h1><p>Hours, pay schedule, time off and benefits.</p>
+ <div class="g" style="margin-top:14px"><div class="st" style="cursor:default"><b id="pay-wk">0.00</b><span>Hours worked this week</span></div><div class="st" style="cursor:default"><b>Weekly</b><span>Pay period ${f(ws)} to ${f(we)} (Sun to Sat)</span></div><div class="st" style="cursor:default"><b id="pto-bal">${12-ptUsed(pto)}</b><span>PTO days available (of 12)</span></div></div>
+ <div class="g2"><div class="c"><h2><i class="fa-solid fa-file-invoice-dollar"></i>Paystubs</h2><table><tr><th>Period</th><th>Hours</th><th>Gross</th><th></th></tr>${stubs}</table><p style="margin-top:8px"><small>Official paystubs and W-2s are in ADP.</small></p><a href="https://my.adp.com" target="_blank" rel="noopener"><button class="bt" style="margin-top:6px">Open ADP (paystubs and W-2s)</button></a></div>
+ <div class="c"><h2><i class="fa-solid fa-umbrella-beach"></i>Request time off</h2><label>From</label><input type="date" id="pt-a"><label>To</label><input type="date" id="pt-b"><label>Note</label><input id="pt-n" placeholder="Optional"><button class="bt" id="pt-go" style="margin-top:10px">Submit request</button></div></div>
+ <div class="g2"><div class="c"><h2><i class="fa-solid fa-calculator"></i>Paycheck calculator</h2><div class="g2"><div><label>Hours per week</label><input type="number" id="pc-h" value="30"></div><div><label>Hourly rate ($)</label><input type="number" id="pc-r" value="19.75" step=".25"></div><div><label>Federal withholding %</label><input type="number" id="pc-f" value="10"></div><div><label>NC state %</label><input type="number" id="pc-s" value="3.99" step=".01"></div></div><table style="margin-top:10px" id="pc-out"></table><p><small>An estimate only. Your actual withholding depends on your W-4 and ADP.</small></p></div><div class="c"><h2><i class="fa-solid fa-clipboard-list"></i>Time off log</h2>${ptLog(pto)}<p style="margin-top:8px"><small>Part-time employees are not eligible for full-time benefits.</small></p><div style="border-top:1px solid #262b22;margin-top:14px;padding-top:14px"><h2><i class="fa-solid fa-gift"></i>Bonuses &amp; Incentives</h2><p><b>Holiday Bonus Eligibility</b></p><p style="margin-top:6px">Eligible employees who have completed their probationary period and met performance goals will receive a holiday bonus credited on the pay cycle following qualification—<b>$1,250 for full-time employees and $975 for part-time employees.</b></p></div></div></div>`));ps.oninput=calc;ps.onclick=ptClick;
+ $('#pt-go').onclick=()=>{const a=$('#pt-a').value,b=$('#pt-b').value;if(!a||!b||b<a)return alert('Please choose valid dates.');const d=ptDays(a,b);if(!d)return alert('That range has no work days.');if(d>12-ptUsed(pto))return alert('That is more PTO than you have available.');const id='r'+Date.now();pto.push({id,a,b,n:$('#pt-n').value,at:new Date().toISOString(),days:d,status:'Pending'});jset('bli_pto_'+E,pto);ptOpen=id;ptEdit=null;payroll()};
+ payUI();
+}
+/* ---- calendar ---- */
+const CLOSED=new Set(['2026-12-23','2026-12-24','2026-12-28','2026-12-29','2026-12-30','2026-12-31','2027-01-04','2027-04-22','2027-06-18','2027-07-05','2027-11-24','2027-11-26','2027-12-24']);
+const HOL={'2026-12-25':'Christmas Day','2027-01-01':"New Year's Day",'2027-01-18':'MLK Day','2027-02-15':"Presidents' Day",'2027-03-26':'Good Friday','2027-05-31':'Memorial Day','2027-07-04':'Independence Day','2027-09-06':'Labor Day','2027-10-11':"Indigenous Peoples' Day",'2027-11-11':'Veterans Day','2027-11-25':'Thanksgiving Day','2027-12-25':'Christmas Day'};
+const SHOW_SCHEDULE=true; // role colors and meetings on the calendar
+const GO_LIVE=new Date(2027,0,5); // work days and meetings begin here
+const ROLES=[['Land Sourcing Associate','#7dc242'],['Buyer Optimization Associate','#4aa3df'],['Owner Analysis-I','#e0b341']];
+const MEET=[['Agile Meeting','#b07ce8','Mondays'],['Monthly Team Meeting','#e07aa8','1st Thursday'],['Daily Huddle','#3cc3b4','daily, LSA and BOA']];
+let cm=0;
+function calendar(){
+ const base=new Date();base.setDate(1);base.setHours(0,0,0,0);
+ const s=sec('calendar-tab',W('<h1><i class="fa-solid fa-calendar-days"></i>Work Calendar</h1><p>Company closed dates, paid holidays and the meeting schedule. Work days and meetings begin January 5.</p><div class="cnav"><button class="bt gh" id="cp">&lt; Prev</button><h2 id="ct"></h2><button class="bt gh" id="cn">Next &gt;</button></div><div class="c" style="padding:10px;overflow-x:auto"><div id="cg"></div></div><div class="key">'+ROLES.map(r=>`<span><i style="background:${r[1]}"></i>${r[0]}</span>`).join('')+MEET.map(m=>`<span><i style="background:${m[1]}"></i>${m[0]} (${m[2]})</span>`).join('')+'<span><i style="background:#c0503a"></i>Company closed</span><span><i style="background:#7dc242;opacity:.5"></i>Holiday</span></div><p style="margin-top:8px"><small>Weekends are not work days. The Daily Huddle follows any main meeting that day.</small></p>'));
+ const draw=()=>{const m=new Date(base.getFullYear(),base.getMonth()+cm,1),first=m.getDay(),dim=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
+  $('#ct').textContent=m.toLocaleDateString('en-US',{month:'long',year:'numeric'});let h='<table class="cal"><tr>'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>'<th>'+d+'</th>').join('')+'</tr><tr>';
+  for(let i=0;i<first;i++)h+='<td class="x"></td>';
+  for(let d=1;d<=dim;d++){const dow=(first+d-1)%7;if(dow===0&&d>1)h+='</tr><tr>';const k=`${m.getFullYear()}-${pad(m.getMonth()+1)}-${pad(d)}`,hn=HOL[k],cl=CLOSED.has(k)||hn;
+   let x=hn?`<span class="hl h">${hn}</span>`:'';if(cl)x+='<span class="hl c">Company closed</span>';
+   if(SHOW_SCHEDULE&&!cl&&dow>0&&dow<6&&new Date(m.getFullYear(),m.getMonth(),d)>=GO_LIVE){
+    x+='<div class="rbs">'+ROLES.map((r,i)=>`<i title="${r[0]}" style="background:${i<2||dow<5?r[1]:'transparent'}"></i>`).join('')+'</div>';
+    const ev=[];if(dow===1)ev.push(MEET[0]);if(dow===4&&d<=7)ev.push(MEET[1]);ev.push(MEET[2]);
+    x+=ev.map(e=>`<span class="hl" style="background:${e[1]}22;color:${e[1]};border-left:3px solid ${e[1]}">${e[0]}</span>`).join('')}
+   h+=`<td class="${dow%6?'':'wk'}"><b>${d}</b>${x}</td>`}
+  for(let i=(first+dim)%7;i&&i<7;i++)h+='<td class="x"></td>';$('#cg').innerHTML=h+'</tr></table>';$('#cp').style.visibility=cm?'visible':'hidden';$('#cn').style.visibility=cm<5?'visible':'hidden'};
+ s.onclick=e=>{if(e.target.id==='cp')cm--;else if(e.target.id==='cn')cm++;else return;draw()};draw();
+}
+/* ---- directory ---- */
+function directory(){
+ const av=n=>Array(n).fill('<span class="av"><svg viewBox="0 0 40 40"><circle cx="20" cy="14" r="7"/><path d="M6 37c0-9 6-14 14-14s14 5 14 14z"/></svg></span>').join('');
+ const pos=(t,n)=>`<div class="pc"><span class="nb">${t}</span><div class="avs">${av(n)}</div></div>`;
+ sec('directory-tab',W(`<h1><i class="fa-solid fa-sitemap"></i>Company Directory</h1><p>How our team is organized.</p><div class="c tree1" style="margin-top:14px;overflow-x:auto"><span class="nb top"><b>Elianna Falcon</b><br>Founder &amp; Managing Director</span>
+ <div class="rowb"><div style="display:inline-block;vertical-align:top;margin:0 14px"><span class="nb"><b>Land Analysis Department</b><br>(remote)</span><div class="rowb">${pos('Land Sourcing Associate (LSA)',3)}${pos('Buyer Optimization Associate (BOA)',3)}${pos('Owner Analysis I (OA-I)',2)}</div></div>
+ <div style="display:inline-block;vertical-align:top;margin:0 14px"><span class="nb"><b>Site Clearing Department</b><br>(field)</span><div class="rowb">${pos('Site Logistics &amp; Environmental Specialist (SLES)',2)}${pos('Site Preparation &amp; Transport Operator (SPTO)',2)}</div></div></div></div>
+ <div class="c"><h2><i class="fa-solid fa-headset"></i>Need support?</h2><p>Email: <b>${SUPPORT.email}</b><br>Phone: <b>${SUPPORT.phone}</b></p></div>`));
+}
+/* ---- training ---- */
+const TR=[["Day 1", ["Complete core administrative setup, including payment system enrollment and ADP benefits registration.", "Download, install, and verify access to all required company software and tools.", "Secure login credentials across all company platforms to ensure Day 1 operational readiness."], "2.5 hrs"], ["Day 1", ["Review and acknowledge all policies outlined in the employee handbook and NDA compliance agreements.", "Establish clear short- and long-term performance goals aligned with company benchmarks.", "Understand the structure and expectations of agile meetings and regular self-reflection check-ins."], "3.5 hrs"], ["Day 2", ["Identify assigned target territories, geographic boundaries, and regional operational scopes.", "Differentiate between active sourcing zones and restricted or unassigned areas.", "Align daily sourcing efforts strictly within assigned regional parameters."], "2 hrs"], ["Day 2", ["Analyze local market dynamics, pricing trends, and inventory shifts within assigned territories.", "Evaluate competitive landscapes to identify high-value sourcing opportunities.", "Translate raw market data into actionable sourcing strategies."], "2 hrs"], ["Day 2", ["Interpret BOA buy box criteria accurately, including asset requirements, price thresholds, and specs.", "Break down buy box guidelines into clear, repeatable sourcing action items.", "Initiate targeted property searches that strictly align with current BOA standards."], "2 hrs"], ["Day 2", ["Execute multi-channel sourcing workflows across Zillow, Facebook Groups, and alternative listing platforms.", "Build and maintain productive relationships with local agents to uncover off-market and early listings.", "Apply consistent filtering criteria across channels to maximize qualified lead volume."], "2 hrs"], ["Day 3", ["Conduct preliminary environmental and zoning due diligence using FEMA flood maps, the Wetlands Mapper, and county/municipal portals.", "Identify red flags, compliance restrictions, and disqualifying property attributes early in the review process.", "Document due diligence findings accurately before advancing any property in the pipeline."], "2 hrs"], ["Day 3", ["Navigate and operate internal tools, including the Buy Box Crawler, Zillow Scanner, and BLICON, with proficiency.", "Integrate proprietary software outputs into daily lead-generation and screening workflows.", "Troubleshoot basic operational issues within internal platforms to maintain sourcing efficiency."], "2 hrs"], ["Day 3", ["Track and advance qualified deals smoothly through each stage of the company pipeline.", "Recognize deal bottlenecks, time-sensitive issues, and exceptions requiring supervisory review.", "Execute established escalation workflows promptly and accurately to prevent lost opportunities."], "2 hrs"], ["Day 3", ["Organize, label, and store property files, records, and client communications according to company naming conventions.", "Follow data security, confidentiality, and document retention policies across all systems.", "Maintain audit-ready records that support seamless team collaboration and regulatory compliance."], "2 hrs"]];
+function training(){
+ $$('#training-tab .module-card').forEach((c,i)=>{const t=TR[i];if(!t||c.dataset.ap)return;c.dataset.ap=1;c.classList.add('tm');c.style.cursor='pointer';c.insertAdjacentHTML('beforeend',`<div style="display:block;margin-top:8px;font-size:12.5px"><b>Starts:</b> ${t[0]} of training<br><b>Objectives:</b><ul style="margin:4px 0 6px 18px;padding:0;list-style:disc">${t[1].map(o=>'<li>'+o+'</li>').join('')}</ul><b>Estimated time:</b> ${t[2]}</div>`);
+  c.onclick=()=>{const d=c.lastElementChild;d.style.display=d.style.display==='none'?'block':'none'}});
+ const p=$('#training-tab .section-header p');if(p)p.textContent='Tap a module to collapse or expand it.';
+}
+/* ---- settings ---- */
+function settings(){
+ const dob=jget('bli_dob_'+E,null),ro='readonly style="background:#f4f6f8"';
+ const s=sec('settings-tab',`<div class="section-header"><h1>User Settings</h1><p>Your profile details and security.</p></div><div class="card"><h3 style="font-size:15px;color:var(--dark-green);margin-bottom:15px"><i class="fa-solid fa-user-gear"></i> Personal Details</h3>
+ <div class="form-group"><div style="display:grid;grid-template-columns:1fr 1fr;gap:20px"><div><label>Full Name</label><input ${ro} value="Audra Surles"></div><div><label>Position Title</label><input ${ro} value="LSA"></div></div></div>
+ <div class="grid-2"><div class="form-group"><label>Email Address</label><input ${ro} value="${U.email}"></div><div class="form-group"><label>Phone Number</label><input ${ro} value="${U.phone}"></div><div class="form-group"><label>Mailing Address</label><input ${ro} value="${U.address}"></div>
+ <div class="form-group"><label>Date of Birth</label>${dob?`<input ${ro} value="${new Date(dob+'T12:00').toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}">`:'<input type="date" id="dob-in"><button class="save-btn" id="dob-go" style="margin-top:8px"><i class="fa-solid fa-floppy-disk"></i> Save birthdate</button>'}</div></div><p style="font-size:12px;color:var(--text-muted)">To change locked details, contact support.</p></div>
+ <div class="card"><h3 style="font-size:15px;color:var(--dark-green);margin-bottom:15px"><i class="fa-solid fa-key"></i> Security &amp; Password</h3><div class="grid-2"><div class="form-group"><label>Current Passcode</label><input type="password" id="settings-old-pass"></div><div class="form-group"><label>New Passcode</label><input type="password" id="settings-new-pass"></div></div><button class="save-btn" onclick="updatePassword()"><i class="fa-solid fa-shield-halved"></i> Update Security Key</button></div>`);
+ const b=$('#dob-go');if(b)b.onclick=()=>{const v=$('#dob-in').value;if(!v)return alert('Please enter your birthdate.');jset('bli_dob_'+E,v);settings()};
+}
+function unify(){const M={'employee-details-tab':'fa-user','equipment-tab':'fa-box-open','paperwork-tab':'fa-file-contract','training-tab':'fa-graduation-cap','settings-tab':'fa-gear'};
+ Object.keys(M).forEach(id=>{const h=$('#'+id+' .section-header h1');if(h&&!h.querySelector('i'))h.insertAdjacentHTML('afterbegin','<i class="fa-solid '+M[id]+'"></i>')})}
+window.buildAudraTabs=function(user){
+ U=user;E=user.empId;css();dashboard();clockTab();payroll();calendar();directory();training();settings();unify();clockUI();
+ setInterval(clockUI,30000);
+};
+})();
+
+    </script>
+    <script>
         let currentUserRole = null; // 'audra' or 'quandreas'
 
         const usersData = {
@@ -771,6 +1111,7 @@
                 empId: "LC-01226SC",
                 passcode: "QSLoomis2026",
                 passwordChanged: false,
+                active: false, // set to true when this portal is ready to open
                 avatar: "QS",
                 email: "surlesq@gmail.com",
                 phone: "910-527-4396",
@@ -782,22 +1123,32 @@
         let activeTabBeforeSearch = 'dashboard-tab';
 
         const equipmentList = [
-            "Dell Plus 14\" 2K 2-in-1 Touchscreen Laptop",
-            "Canon - PIXMA TR4720 Wireless All-in-one inkjet printer",
-            "Poly - Voyager 4320 Wireless Noise Cancelling Stereo Headset with mic",
-            "JLAB Wireless Mouse",
-            "Can Cooler Sleeve",
-            "Tumbler Mug",
-            "Hardcover Journal - Lined",
-            "Spiral Lined Notebook",
-            "Post-it Notes",
-            "Engraved Pen",
-            "Adidas Embroidery Defender Backpack"
+            "HP 14 inch Laptop 8GB RAM 256GB SSD",
+            "Poly - Voyager 4320 Wireless Noise Canceling Stereo Headset with mic",
+            "JLAB Wireless Mouse"
         ];
 
         // LOGIN HANDLER
         function handleLogin() {
-            // Login is blocked via the system error screen overlay
+            const userVal = document.getElementById("login-username").value.trim().toLowerCase();
+            const passVal = document.getElementById("login-password").value.trim();
+            const errorDiv = document.getElementById("login-error");
+
+            if ((userVal === "audra surles" || userVal === "bli0842ans" || userVal === "audra") && passVal === usersData.audra.passcode) {
+                currentUserRole = 'audra';
+                initPortal();
+            } else if ((userVal === "quandreas surles" || userVal === "lc-01226sc" || userVal === "quandreas") && passVal === usersData.quandreas.passcode) {
+                if (!usersData.quandreas.active) {
+                    errorDiv.textContent = "Your portal is not open yet. You will be notified when it is available.";
+                    errorDiv.style.display = "block";
+                    return;
+                }
+                currentUserRole = 'quandreas';
+                initPortal();
+            } else {
+                errorDiv.textContent = "Invalid credentials. Please try again.";
+                errorDiv.style.display = "block";
+            }
         }
 
         function initPortal() {
@@ -807,7 +1158,9 @@
             document.getElementById("nav-user-name").innerText = userObj.name;
             document.getElementById("nav-user-role").innerText = userObj.role;
             if (currentUserRole === 'audra') {
-                document.getElementById("nav-user-avatar").innerHTML = `<img src="${userObj.avatar}" class="profile-avatar-sm" alt="Profile Picture" style="width:40px;height:40px;border-radius:50%;object-fit:cover;">`;
+                const av = document.getElementById("nav-user-avatar");
+                av.textContent = "A.S";
+                av.style.cssText = "background:#0d0f0c;color:#7dc242;border:2px solid #7dc242;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:14px;letter-spacing:.5px;";
             } else {
                 document.getElementById("nav-user-avatar").innerText = "QS";
             }
@@ -821,8 +1174,8 @@
             }
 
             if (currentUserRole === 'audra') {
-                setInterval(updateOrientationCountdown, 1000);
-                updateOrientationCountdown();
+                if (typeof buildAudraTabs === 'function') buildAudraTabs(usersData.audra);
+                if (typeof initOrientation === 'function') initOrientation(usersData.audra);
                 renderEquipmentChecklist();
                 renderSavedNotes();
             } else {
@@ -851,36 +1204,18 @@
             const sidebarList = document.getElementById("sidebar-nav-list");
             if (currentUserRole === 'audra') {
                 sidebarList.innerHTML = `
-                    <li class="nav-item active" onclick="switchTab('dashboard-tab', this)">
-                        <i class="fa-solid fa-chart-line"></i> Dashboard & Feed
-                    </li>
-                    <li class="nav-item" onclick="switchTab('employee-details-tab', this)">
-                        <i class="fa-solid fa-user"></i> Employee Details
-                    </li>
-                    <li class="nav-item" onclick="switchTab('equipment-tab', this)">
-                        <i class="fa-solid fa-box-open"></i> Equipment & Shipment
-                    </li>
-                    <li class="nav-item" onclick="switchTab('paperwork-tab', this)">
-                        <i class="fa-solid fa-file-contract"></i> Important Paperwork
-                    </li>
-                    <li class="nav-item locked" onclick="handleLockedTabClick('Tasks & Checklist', 'Tasks and Checklists are currently locked and will open on Orientation day.')">
-                        <i class="fa-solid fa-list-check"></i> Tasks & Checklist <i class="fa-solid fa-lock"></i>
-                    </li>
-                    <li class="nav-item" onclick="switchTab('training-tab', this)">
-                        <i class="fa-solid fa-graduation-cap"></i> Training Details
-                    </li>
-                    <li class="nav-item" onclick="switchTab('orientation-tab', this)">
-                        <i class="fa-solid fa-compass"></i> Orientation
-                    </li>
-                    <li class="nav-item" onclick="switchTab('saved-notes-tab', this)">
-                        <i class="fa-solid fa-bookmark"></i> Saved Notes
-                    </li>
-                    <li class="nav-item locked" onclick="handleLockedTabClick('Work Calendar', 'Calendar is currently being updated with accurate dates.')">
-                        <i class="fa-solid fa-calendar-days"></i> Work Calendar <i class="fa-solid fa-lock"></i>
-                    </li>
-                    <li class="nav-item" onclick="switchTab('settings-tab', this)">
-                        <i class="fa-solid fa-gear"></i> User Settings
-                    </li>
+<li class="nav-item active" onclick="switchTab('dashboard-tab', this)"><i class="fa-solid fa-chart-line"></i> Live Dashboard</li>
+<li class="nav-item" onclick="switchTab('employee-details-tab', this)"><i class="fa-solid fa-user"></i> Employee Details</li>
+<li class="nav-item" onclick="switchTab('equipment-tab', this)"><i class="fa-solid fa-box-open"></i> Equipment &amp; Shipment</li>
+<li class="nav-item" onclick="switchTab('paperwork-tab', this)"><i class="fa-solid fa-file-contract"></i> Important Paperwork</li>
+<li class="nav-item locked" onclick="handleLockedTabClick('Tasks & Checklist', 'Tasks and Checklists are currently locked.')"><i class="fa-solid fa-list-check"></i> Tasks &amp; Checklist <i class="fa-solid fa-lock"></i></li>
+<li class="nav-item" onclick="switchTab('training-tab', this)"><i class="fa-solid fa-graduation-cap"></i> Training Details</li>
+<li class="nav-item" onclick="switchTab('orientation-tab', this)"><i class="fa-solid fa-compass"></i> Orientation</li>
+<li class="nav-item" onclick="switchTab('clock-tab', this)"><i class="fa-solid fa-clock"></i> Clock In / Out</li>
+<li class="nav-item" onclick="switchTab('payroll-tab', this)"><i class="fa-solid fa-money-check-dollar"></i> Payroll</li>
+<li class="nav-item" onclick="switchTab('calendar-tab', this)"><i class="fa-solid fa-calendar-days"></i> Work Calendar</li>
+<li class="nav-item" onclick="switchTab('directory-tab', this)"><i class="fa-solid fa-sitemap"></i> Company Directory</li>
+<li class="nav-item" onclick="switchTab('settings-tab', this)"><i class="fa-solid fa-gear"></i> User Settings</li>
                 `;
             } else {
                 sidebarList.innerHTML = `
@@ -938,6 +1273,27 @@
                             <div class="card">
                                 <h3 style="font-size: 16px; margin-bottom: 15px; color: var(--dark-green);"><i class="fa-solid fa-rss"></i> Recent Department Updates</h3>
                                 <div id="live-feed-list">
+                                  <div class="feed-post">
+                                    <div class="post-header">
+                                      <span class="post-author">Elianna Falcon (Founder & Managing Director)</span>
+                                      <span class="post-date">Oct 26, 2026</span>
+                                    </div>
+                                    <div class="post-body">
+                                      <p>Good Morning Everyone! <br><strong>HAPPY MONDAY and HAPPY ORIENTATION DAY!!</strong></p>
+                                      <p>Orientation will unlock at <strong>8:00am.</strong>. Tasks and Checklist unlock at <strong>8:30am.</strong></p>
+                                      <p>Note: You do not have to <em>begin at 8:00am.</em></p>
+                                    </div>
+                                  </div>
+                                   <div class="feed-post">
+                                    <div class="post-header">
+                                      <span class="post-author">Elianna Falcon (Founder & Managing Director)</span>
+                                      <span class="post-date">Oct 24, 2026</span>
+                                    </div>
+                                    <div class="post-body">
+                                      <p>We don't work on the weekends and I really don't want to make you all go through contracts and do work today lol nor do I, especially on a Sunday.</p>
+                                      <strong>Enjoy this beautiful Lord's Day and we can let Monday start us off strong with Orientation!</strong> <em>Orientation will automatically unlock at 6:00am.</em>
+                                    </div>
+                                  </div>
                                   <div class="feed-post">
                                     <div class="post-header">
                                       <span class="post-author">Elianna Falcon (Founder & Managing Director)</span>
@@ -1074,7 +1430,7 @@
                         </div>
                     </section>
 
-                    <!-- 2. EMPLOYEE DETAILS SECTION -->
+                    <!-- 2. EMPLOYEE DETAILS SECTION (MATCHING ATTACHMENT 1 EXACTLY) -->
                     <section id="employee-details-tab" class="tab-section">
                         <div class="section-header">
                             <h1>Employee Details</h1>
@@ -1083,12 +1439,13 @@
                         <div class="card">
                             <h3 style="font-size: 16px; color: var(--dark-green); margin-bottom: 15px;"><i class="fa-solid fa-id-card"></i> Official Employee Record</h3>
                             <div class="details-grid" style="margin-bottom: 15px;">
-                                <div class="data-field"><label>Employee ID</label><span>BLI0842ANS</span></div>
-                                <div class="data-field"><label>Employment Status</label><span>FULL TIME EMPLOYEE</span></div>
-                                <div class="data-field"><label>Department</label><span>Land Analysis Department</span></div>
-                                <div class="data-field"><label>Position Title</label><span>Land Sourcing Associate</span></div>
-                                <div class="data-field"><label>BOA Partner</label><span>Donald Small</span></div>
-                                <div class="data-field"><label>Region</label><span>Northeast Region</span></div>
+                                <div class="data-field"><label>Employee ID</label><span>BLI0842LAN</span></div>
+<div class="data-field"><label>Employee Status</label><span>On-hold</span></div>
+<div class="data-field"><label>Employment Status</label><span>Part Time</span></div>
+<div class="data-field"><label>Department</label><span>Land Analysis</span></div>
+<div class="data-field"><label>Position Title</label><span>Land Sourcing Associate</span></div>
+<div class="data-field"><label>BOA Partner</label><span>Donald S.</span></div>
+<div class="data-field"><label>Region</label><span>South</span></div>
                             </div>
 
                             <div class="data-field data-field-full" style="margin-bottom: 15px;">
@@ -1104,14 +1461,15 @@
                             </div>
 
                             <div class="details-grid">
-                                <div class="data-field"><label>Pay Grade</label><span>HOURLY</span></div>
-                                <div class="data-field"><label>Pay Rate</label><span>$21.00/hr</span></div>
-                                <div class="data-field"><label>Pay Schedule</label><span>Weekly (Wednesdays)</span></div>
-                                <div class="data-field"><label>Pay Form</label><span>Direct Deposit</span></div>
-                                <div class="data-field"><label>Work Schedule</label><span>Monday - Friday</span></div>
-                                <div class="data-field"><label>Work Shift</label><span>8:00 AM - 5:00 PM EST</span></div>
-                                <div class="data-field"><label>Lunch</label><span>1 Hour Lunch</span></div>
-                                <div class="data-field"><label>Breaks</label><span>Two 15-Min Breaks</span></div>
+                                <div class="data-field"><label>Pay Grade</label><span>Hourly</span></div>
+<div class="data-field"><label>Pay Rate</label><span>$19.75</span></div>
+<div class="data-field"><label>Pay Period</label><span>Sunday-Saturday</span></div>
+<div class="data-field"><label>Pay Schedule</label><span>Weekly</span></div>
+<div class="data-field"><label>Pay Form</label><span>Direct Deposit</span></div>
+<div class="data-field"><label>Work Schedule</label><span>TBD</span></div>
+<div class="data-field"><label>Work Shift</label><span>7:00AM-1:00PM</span></div>
+<div class="data-field"><label>Lunch</label><span>30 minutes paid</span></div>
+<div class="data-field"><label>Breaks</label><span>Two 15-min breaks</span></div>
                             </div>
                         </div>
                     </section>
@@ -1120,33 +1478,25 @@
                     <section id="equipment-tab" class="tab-section">
                         <div class="section-header">
                             <h1>Equipment & Welcome Package Shipment</h1>
-                            <p>Verify arrival of your work hardware and welcome kit items.</p>
+                            <p>Verify arrival of your work hardware and welcome kit items when you receive your <strong>confirmation #.</strong></p>
                         </div>
                         <div class="card">
                             <h3 style="font-size: 16px; color: var(--dark-green); margin-bottom: 15px;"><i class="fa-solid fa-boxes-packing"></i> Equipment Delivery Receipt Verification</h3>
                             <p style="font-size: 13px; color: var(--text-dark); margin-bottom: 15px;">Please verify whether you have received your complete equipment and welcome kit package.</p>
+                            <p style="font-size: 13px; color: var(--dark-green); margin-bottom: 15px; font-weight: 600;">Official Welcome Kits will be sent after probation as employee becomes permanent employee.</p>
                             
-                            <div style="margin-bottom: 15px;">
-                                <label style="margin-right: 20px; font-size: 13px; font-weight: bold; cursor: pointer;">
-                                    <input type="radio" name="equip_received_confirm" value="Yes" onchange="toggleEquipChecklist(true)"> Yes, I received my kit
-                                </label>
-                                <label style="font-size: 13px; font-weight: bold; cursor: pointer;">
-                                    <input type="radio" name="equip_received_confirm" value="No" onchange="toggleEquipChecklist(false)"> No, package not found
-                                </label>
-                            </div>
+                            
 
-                            <div id="equip-items-checklist" style="display: none; border-top: 1px solid #eee; padding-top: 15px; margin-top: 15px;">
+                            <div id="equip-items-checklist" style="display: block; border-top: 1px solid #eee; padding-top: 15px; margin-top: 15px;">
                                 <h4 style="font-size: 14px; color: var(--dark-green); margin-bottom: 12px;">Check off all received items:</h4>
                                 <div id="equip-items-container"></div>
                                 <div style="margin-top: 20px; background: var(--light-green); padding: 15px; border-radius: 6px; border: 1px solid var(--border-green);">
                                     <label style="display: flex; align-items: flex-start; gap: 10px; font-size: 12px; cursor: pointer;">
-                                        <input type="checkbox" id="equip-signature-check" style="margin-top: 2px;">
+                                        <input type="checkbox" id="equip-signature-check" disabled style="margin-top: 2px; cursor: not-allowed;">
                                         <span>I, <strong>Audra Surles</strong>, confirm that I have inspected and received all checked items in working order.</span>
                                     </label>
                                 </div>
-                                <button class="save-btn" style="margin-top: 15px;" onclick="submitEquipmentVerification()">
-                                    <i class="fa-solid fa-paper-plane"></i> Submit Verification Record
-                                </button>
+                                <span title="Owner will inform when they will drop off." style="display:inline-block;margin-top:15px;cursor:not-allowed"><button class="save-btn" disabled style="background:#9aa59b;cursor:not-allowed;pointer-events:none"><i class="fa-solid fa-lock"></i> Submit Verification Record</button></span>
                             </div>
                         </div>
                     </section>
@@ -1163,23 +1513,23 @@
                                     <tr><th>Document Name</th><th>Category</th><th>Date Added</th><th>Status</th><th>Action</th></tr>
                                 </thead>
                                 <tbody>
-                                    <tr><td><strong>Inquiry Form</strong></td><td>HR Record</td><td>Sept 28, 2026</td><td><span class="doc-badge">Completed</span></td><td><a href="#" style="color: var(--primary-green);">View Record</a></td></tr>
-                                    <tr><td><strong>Employee PS</strong></td><td>HR Record</td><td>Sept 28, 2026</td><td><span class="doc-badge">Completed</span></td><td><a href="#" style="color: var(--primary-green);">View Record</a></td></tr>
-                                    <tr><td><strong>Onboarding Selection</strong></td><td>HR Record</td><td>Sept 28, 2026</td><td><span class="doc-badge">Completed</span></td><td><a href="#" style="color: var(--primary-green);">View Record</a></td></tr>
-                                    <tr><td><strong>Company Equipment</strong></td><td>HR Record</td><td>Oct, 26, 2026</td><td><span class="doc-badge" style="background:#fff3cd; color:#856404;">Not In Progress</span></td><td><a href="#" style="color: var(--primary-green);">View Record</a></td></tr>
-                                    <tr><td><strong>Emergency Contact</strong></td><td>HR Record</td><td>Oct, 26, 2026</td><td><span class="doc-badge" style="background:#fff3cd; color:#856404;">Not In Progress</span></td><td><a href="#" style="color: var(--primary-green);">View Record</a></td></tr>
-                                    <tr><td><strong>Background Check Request</strong></td><td>Compliance / Legal</td><td>Oct, 26, 2026</td><td><span class="doc-badge" style="background:#fff3cd; color:#856404;">Not In Progress</span></td><td><a href="#" style="color: var(--primary-green);">Download PDF</a></td></tr>
-                                    <tr><td><strong>Conflict of Interest</strong></td><td>Compliance / Legal</td><td>Oct, 26, 2026</td><td><span class="doc-badge" style="background:#fff3cd; color:#856404;">Not In Progress</span></td><td><a href="#" style="color: var(--primary-green);">Download PDF</a></td></tr>
-                                    <tr><td><strong>Employee NDA</strong></td><td>Compliance / Legal</td><td>Oct, 26, 2026</td><td><span class="doc-badge" style="background:#fff3cd; color:#856404;">Not In Progress</span></td><td><a href="#" style="color: var(--primary-green);">Download PDF</a></td></tr>
-                                    <tr><td><strong>Land Analysis Department Operating Manual</strong></td><td>Compliance / Legal</td><td>Oct, 26, 2026</td><td><span class="doc-badge" style="background:#fff3cd; color:#856404;">Not In Progress</span></td><td><a href="#" style="color: var(--primary-green);">Download PDF</a></td></tr>
-                                    <tr><td><strong>JV Agreement Between LSA and BOA</strong></td><td>Compliance / Legal</td><td>Oct, 26, 2026</td><td><span class="doc-badge" style="background:#fff3cd; color:#856404;">Not In Progress</span></td><td><a href="#" style="color: var(--primary-green);">Download PDF</a></td></tr>
-                                    <tr><td><strong>Release of Employment</strong></td><td>Compliance / Legal</td><td>Oct, 26, 2026</td><td><span class="doc-badge" style="background:#fff3cd; color:#856404;">Not In Progress</span></td><td><a href="#" style="color: var(--primary-green);">Download PDF</a></td></tr>
-                                </tbody>
-                            </table>
+                                    <tr><td><strong>Inquiry Form</strong></td><td>HR Record</td><td>Sept 28, 2026</td><td><span class="doc-badge">Completed</span></td><td><span style="color:#888;">Not yet uploaded</span></td></tr>
+                                    <tr><td><strong>Employee PS</strong></td><td>HR Record</td><td>Sept 28, 2026</td><td><span class="doc-badge">Completed</span></td><td><a href="Employee%20Contracts/A.S/Employee_PS_copyAudra.pdf" download target="_blank" rel="noopener" style="color: var(--primary-green);">Download PDF</a></td></tr>
+                                    <tr><td><strong>Onboarding Selection</strong></td><td>HR Record</td><td>Sept 28, 2026</td><td><span class="doc-badge">Completed</span></td><td><span style="color:#888;">Not yet uploaded</span></td></tr>
+                                    <tr><td><strong>Company Equipment</strong></td><td>HR Record</td><td>Oct 24, 2026 </td><td><span class="doc-badge">Completed</span></td><td><a href="Employee%20Contracts/A.S/Company_Equipment_Agreement.pdf" download target="_blank" rel="noopener" style="color: var(--primary-green);">Download PDF</a></td></tr>
+                                    <tr><td><strong>Emergency Contact</strong></td><td>HR Record</td><td>Oct 24, 2026</td><td><span class="doc-badge">Completed</span></td><td><a href="Employee%20Contracts/A.S/Emergency_Contact_Form.pdf" download target="_blank" rel="noopener" style="color: var(--primary-green);">Download PDF</a></td></tr>
+                                    <tr><td><strong>Background Check Request</strong></td><td>Compliance / Legal</td><td>Oct 24, 2026</td><td><span class="doc-badge" style="background:#fff3cd; color:#856404;">HOLD</span></td><td><a href="Employee%20Contracts/A.S/Background_Check_Disclosure_and_Authorization.pdf" download target="_blank" rel="noopener" style="color: var(--primary-green);">Download PDF</a></td></tr>
+                                    <tr><td><strong>Conflict of Interest</strong></td><td>Compliance / Legal</td><td>Oct, 24, 2026</td><td><span class="doc-badge">Completed</span></td><td><a href="Employee%20Contracts/A.S/Conflict_of_Interest___Departmental_Integrity_Agreement.pdf" download target="_blank" rel="noopener" style="color: var(--primary-green);">Download PDF</a></td></tr>
+                                    <tr><td><strong>Employee NDA</strong></td><td>Compliance / Legal</td><td>Oct 24, 2026</td><td><span class="doc-badge" style="background:#fff3cd; color:#856404;">HOLD</span></td><td><span style="color:#888;">Not yet uploaded</span></td></tr>
+                                    <tr><td><strong>Land Analysis Department Operating Manual</strong></td><td>Compliance / Legal</td><td>Oct 24, 2026</td><td><span class="doc-badge">Completed</span></td><td><span style="color:#888;">Not yet uploaded</span></td></tr>
+                                    <tr><td><strong>JV Agreement Between LSA and BOA</strong></td><td>Compliance / Legal</td><td>Oct 24, 2026</td><td><span class="doc-badge">Completed</span></td><td><a href="Employee%20Contracts/A.S/Land_Analysis_Department_JV_Commission_Agreement.pdf" download target="_blank" rel="noopener" style="color: var(--primary-green);">Download PDF</a></td></tr>
+                                    <tr><td><strong>Release of Employment</strong></td><td>Compliance / Legal</td><td>Oct 24, 2026</td><td><span class="doc-badge">Completed</span></td><td><a href="Employee%20Contracts/A.S/Release_of_Employment_Agreement.pdf" download target="_blank" rel="noopener" style="color: var(--primary-green);">Download PDF</a></td></tr>
+                                <tr><td><strong>Payroll Information Agreement</strong></td><td>Compliance / Legal</td><td>Oct 24, 2026</td><td><span class="doc-badge">Completed</span></td><td><a href="Employee%20Contracts/A.S/Payroll_Information_Agreement.pdf" download target="_blank" rel="noopener" style="color: var(--primary-green);">Download PDF</a></td></tr>
+</tbody></table>
                         </div>
                     </section>
 
-                    <!-- 5. TASKS & CHECKLIST SECTION -->
+                    <!-- 5. TASKS & CHECKLIST SECTION (LOCKED FOR AUDRA) -->
                     <section id="todo-tab" class="tab-section">
                         <div class="section-header">
                             <h1>Tasks & Checklist</h1>
@@ -1192,7 +1542,7 @@
                             <div class="checklist-item completed"><label><input type="checkbox" checked disabled> Complete Onboarding Portal Selection & Training Dates</label></div>
                             <div class="checklist-item"><label><input type="checkbox"> Complete and Sign Employee NDA & Legal Agreements</label></div>
                             <div class="checklist-item"><label><input type="checkbox"> Inspect and Submit Equipment Delivery Verification Receipt</label></div>
-                            <div class="checklist-item"><label><input type="checkbox"> Complete Self-Paced Orientation Session (Oct 25th)</label></div>
+                            <div class="checklist-item"><label><input type="checkbox"> Complete Self-Paced Orientation Session (Oct 26th)</label></div>
                             <div class="checklist-item"><label><input type="checkbox"> Submit Direct Deposit / Payroll Form (ADP / Workday Setup)</label></div>
                         </div>
                     </section>
@@ -1207,40 +1557,19 @@
                             <h3 style="font-size: 16px; color: var(--dark-green); margin-bottom: 15px;"><i class="fa-solid fa-graduation-cap"></i> Training Modules Overview</h3>
                             <div class="module-card"><h4>1. Admin & HR Onboarding</h4><p>Core setup, payment systems, ADP benefits, software downloads, and credentials.</p></div>
                             <div class="module-card"><h4>2. Company Culture & Alignment</h4><p>Employee handbook, NDA compliance, goal setting, agile meetings, and self-reflections.</p></div>
-                            <div class="module-card"><h4>3. Proprietary Software Setup & Navigation</h4><p>Configuring mapping software, GIS database integrations, and lead management dashboards.</p></div>
-                            <div class="module-card"><h4>4. Sourcing & Criteria Ingestion</h4><p>Understanding regional target markets, reading Buy Boxes, and filtering parcel listings.</p></div>
-                            <div class="module-card"><h4>5. Preliminary Feasibility & Land Analysis</h4><p>Reviewing tax assessor records, utility availability, zoning codes, and flood maps.</p></div>
-                            <div class="module-card"><h4>6. Buyer Optimization Partner Collaboration</h4><p>Handoff protocols with Donald Small (BOA Partner) and joint venture communication channels.</p></div>
-                            <div class="module-card"><h4>7. Agile Workflows & Daily Standups</h4><p>Kanban board management, logging daily sourcing output, and team communication tools.</p></div>
-                            <div class="module-card"><h4>8. Compliance & Legal Standard Operating Procedures</h4><p>Data privacy standards, proprietary research protocols, and document retention rules.</p></div>
-                            <div class="module-card"><h4>9. Market Evaluation Case Studies</h4><p>Deep dives into past successful land acquisitions across target Northeast expansion markets.</p></div>
-                            <div class="module-card"><h4>10. Live Production Simulation & Final Review</h4><p>Executing live sourcing searches under real-time guidance before starting official shifts.</p></div>
+                            <div class="module-card"><h4>3. Geographic Scope & Regions</h4><p>Understanding defined target territories and operational boundaries.</p></div>
+                            <div class="module-card"><h4>4. Market Intelligence & Analysis</h4><p>Researching market dynamics, data trends, and competitive landscapes.</p></div>
+                            <div class="module-card"><h4>5. BOA Buy Box Analytics</h4><p>Deciphering builder buy boxes obtained by Buyer Optimization (BOA), action items, and search initiation.</p></div>
+                            <div class="module-card"><h4>6. Land Sourcing Strategies</h4><p>Finding listings via Zillow, Facebook Groups, agent networking, and alternative channels.</p></div>
+                            <div class="module-card"><h4>7. Property Due Diligence & Compliance</h4><p>Verifying criteria using external sites like FEMA flood maps, the Wetlands Mapper, county utilities, etc.</p></div>
+                            <div class="module-card"><h4>8. Proprietary Sourcing Tools</h4><p>Mastering internal company software, including the Buy Box Crawler, Zillow Scanner, and BLICON.</p></div>
+                            <div class="module-card"><h4>9. Pipeline Escalation Protocols</h4><p>Managing deal progression, handling bottlenecks, and executing escalation workflows.</p></div>
+                            <div class="module-card"><h4>10. Information & Record Management</h4><p>Compliance, file organization, data storage, and document retention.</p></div>
                         </div>
                     </section>
 
                     <!-- 7. ORIENTATION TAB -->
-                    <section id="orientation-tab" class="tab-section">
-                        <div class="section-header">
-                            <h1>Orientation Portal</h1>
-                            <p>Self-paced onboarding orientation session.</p>
-                        </div>
-                        <div class="card">
-                            <div class="orientation-card-wrapper">
-                                <i class="fa-solid fa-compass"></i>
-                                <h3 style="color: var(--dark-green); font-size: 22px; margin-bottom: 15px;">Self-Paced Orientation Session</h3>
-                                <div class="orientation-locked-banner">
-                                    <i class="fa-solid fa-lock"></i> It is locked until Orientation begins on October 25th at 6:00 AM.
-                                </div>
-                                <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 25px; font-weight: 600;">Countdown to Orientation Access:</p>
-                                <div class="countdown-grid">
-                                    <div class="countdown-box-item"><div class="countdown-number" id="cd-days">--</div><div class="countdown-label">Days</div></div>
-                                    <div class="countdown-box-item"><div class="countdown-number" id="cd-hours">--</div><div class="countdown-label">Hours</div></div>
-                                    <div class="countdown-box-item"><div class="countdown-number" id="cd-mins">--</div><div class="countdown-label">Minutes</div></div>
-                                    <div class="countdown-box-item"><div class="countdown-number" id="cd-secs">--</div><div class="countdown-label">Seconds</div></div>
-                                </div>
-                            </div>
-                        </div>
-                    </section>
+                    <section id="orientation-tab" class="tab-section"></section>
 
                     <!-- 8. SAVED NOTES SECTION -->
                     <section id="saved-notes-tab" class="tab-section">
@@ -1282,7 +1611,7 @@
                     </section>
                 `;
             } else {
-                // QUANDREAS SURLES PORTAL
+                // QUANDREAS SURLES PORTAL (EXACT MATCH TO REQUESTS)
                 mainArea.innerHTML = `
                     <div id="search-no-results">
                         <i class="fa-solid fa-circle-exclamation" style="font-size: 24px; color: var(--text-muted); margin-bottom: 8px;"></i>
@@ -1323,7 +1652,7 @@
                         </div>
                     </section>
 
-                    <!-- 2. EMPLOYEE DETAILS SECTION -->
+                    <!-- 2. EMPLOYEE DETAILS SECTION (MATCHING ATTACHMENT 2 EXACTLY) -->
                     <section id="employee-details-tab" class="tab-section">
                         <div class="section-header">
                             <h1>Employee Details</h1>
@@ -1449,7 +1778,7 @@
                         </div>
                     </section>
 
-                    <!-- 6. WORK CALENDAR SECTION -->
+                    <!-- 6. WORK CALENDAR SECTION (NOV-DEC 2026 ONLY) -->
                     <section id="calendar-tab" class="tab-section">
                         <div class="section-header">
                             <h1>Work Calendar</h1>
@@ -1606,7 +1935,7 @@
 
         // COUNTDOWN TIMER LOGIC FOR AUDRA'S ORIENTATION
         function updateOrientationCountdown() {
-            const targetDate = new Date("October 25, 2026 06:00:00").getTime();
+            const targetDate = new Date("October 26, 2026 08:00:00").getTime();
             const now = new Date().getTime();
             const distance = targetDate - now;
 
@@ -1746,7 +2075,29 @@
             alert("Sizing information submitted successfully!");
         }
 
-        function performSearch() {}
+        function performSearch() {
+            const input = document.getElementById('portal-search');
+            const q = input.value.trim().toLowerCase();
+            const noRes = document.getElementById('search-no-results');
+            let box = document.getElementById('ap-search-res');
+            if (!box) { box = document.createElement('div'); box.id = 'ap-search-res'; noRes.after(box); }
+            const secs = [...document.querySelectorAll('.tab-section')];
+            const clear = () => { box.innerHTML = ''; noRes.style.display = 'none'; secs.forEach(x => x.style.display = ''); };
+            if (q.length < 2) { clear(); return; }
+            secs.forEach(x => x.style.display = 'none');
+            const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+            const navFor = id => [...document.querySelectorAll('.nav-item')].find(n => (n.getAttribute('onclick') || '').includes("'" + id + "'"));
+            const hits = [];
+            secs.forEach(x => {
+                const txt = x.textContent.replace(/\s+/g, ' ').trim(), i = txt.toLowerCase().indexOf(q);
+                if (i < 0) return;
+                const nav = navFor(x.id), title = nav ? nav.textContent.trim() : ((x.querySelector('h1') || {}).textContent || x.id);
+                hits.push({ id: x.id, nav, title, snip: txt.substring(Math.max(0, i - 40), i + 80) });
+            });
+            noRes.style.display = hits.length ? 'none' : 'block';
+            box.innerHTML = hits.map((h, n) => `<div class="card" style="cursor:pointer;margin-bottom:10px" data-n="${n}"><h3 style="font-size:15px;color:var(--dark-green);margin-bottom:4px">${esc(h.title)}</h3><p style="font-size:12.5px;color:var(--text-muted)">…${esc(h.snip)}…</p></div>`).join('');
+            box.onclick = e => { const c = e.target.closest('[data-n]'); if (!c) return; const h = hits[+c.dataset.n]; input.value = ''; clear(); switchTab(h.id, h.nav); };
+        }
     </script>
 </body>
 </html>
