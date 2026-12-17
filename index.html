@@ -1081,8 +1081,12 @@ function settings(){
 }
 function unify(){const M={'employee-details-tab':'fa-user','equipment-tab':'fa-box-open','paperwork-tab':'fa-file-contract','training-tab':'fa-graduation-cap','settings-tab':'fa-gear'};
  Object.keys(M).forEach(id=>{const h=$('#'+id+' .section-header h1');if(h&&!h.querySelector('i'))h.insertAdjacentHTML('afterbegin','<i class="fa-solid '+M[id]+'"></i>')})}
+const DOCS_UNLOCK=new Date(2026,11,18); // paperwork downloads open on this date
+function lockDocs(){
+ if(new Date()>=DOCS_UNLOCK)return;
+ $$('#paperwork-tab .doc-table tbody tr').forEach(r=>{const a=r.cells[4]&&r.cells[4].querySelector('a');if(a)a.outerHTML='<span title="Available tomorrow" style="color:#888;cursor:not-allowed"><i class="fa-solid fa-lock"></i> Locked</span>'})}
 window.buildAudraTabs=function(user){
- U=user;E=user.empId;css();dashboard();clockTab();payroll();calendar();directory();training();settings();unify();clockUI();
+ U=user;E=user.empId;css();dashboard();clockTab();payroll();calendar();directory();training();settings();unify();lockDocs();clockUI();
  setInterval(clockUI,30000);
 };
 })();
