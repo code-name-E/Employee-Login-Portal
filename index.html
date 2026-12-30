@@ -973,17 +973,17 @@ function drawDash(){
  $('#ld-lab').innerHTML=r.length>1?r.map(i=>`<small>${WD[i].getMonth()+1}/${WD[i].getDate()}</small>`).join(''):'';
 }
 function dashboard(){
- const n=jget('bli_notif_v2_'+E,{read:false});
+ const n=jget('bli_notif_v3_'+E,{read:false});
  $('#dashboard-tab').innerHTML=W(`<h1><i class="fa-solid fa-chart-line"></i>Welcome back, ${U.name.split(' ')[0]}</h1><p>Your live performance dashboard.</p>
- <div class="c" style="margin-top:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><button class="bt ck-btn"></button><span class="ck-st"></span><button class="bt gh" id="ntb" style="margin-left:auto">Notifications ${n.read?'':'<span class="ap-b ap-g">4</span>'}</button></div>
- <div class="c" id="ntp" style="display:none"><h2><i class="fa-solid fa-bell"></i>Notifications</h2><ul style="padding-left:18px;line-height:1.8"><li>Orientation complete. Welcome to the team!</li><li>Your status is On-hold until your availability is received.</li><li>New holiday bonus eligibility details have been posted under your Payroll tab</li><li>B. Loomis Investments is closed from December 23rd - January 4th. HAPPY HOLIDAYS!</li></ul><button class="bt gh" id="ntx">Collapse</button></div>
+ <div class="c" style="margin-top:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><button class="bt ck-btn"></button><span class="ck-st"></span><button class="bt gh" id="ntb" style="margin-left:auto">Notifications ${n.read?'':'<span class="ap-b ap-g">14</span>'}</button></div>
+ <div class="c" id="ntp" style="display:none"><h2><i class="fa-solid fa-bell"></i>Notifications</h2><ul style="padding-left:18px;line-height:1.8"><li>Orientation complete. Welcome to the team!</li><li>Your status is active.</li><li>New holiday bonus eligibility details have been updated under your Payroll tab</li><li>New employee information has been updated</li><li>Employee lunch time and break time has increased</li><li>Employee paid time off (PTO) has increased by (1) day</li><li>Employee Training portal has been added but is locked until 9:00am.</li><li>Training will begin on Wednesday OR Thursday and will take place INSIDE the portal.</li><li>Training will be accessible at 9:00am on the day your training begins and last until 3:00pm.</li><li>Training will be remote only, self-paced, and lunch/break times will be provided in Training portal.</li><li>Training pay will follow a regular pay schedule and will be paid on January 6th instead of immediately after.</li><li>Training pay will be at your regular pay rate and paid directly by the owner on January 6th.</li><li>Probation Period will be 60-90 days and will begin on January 5th.</li><li>B. Loomis Investments is closed from December 23rd - January 4th. HAPPY HOLIDAYS!</li></ul><button class="bt gh" id="ntx">Collapse</button></div>
  <div class="tabs" id="ld-view"></div><div class="g" id="ld-stats"></div>
  <div class="g2" id="ld-g2"><div class="c"><h2><i class="fa-solid fa-filter"></i>Pipeline funnel</h2><div id="ld-fn"></div></div><div class="c" id="ld-trc"><h2><i class="fa-solid fa-chart-column"></i>Daily sourced vs. matched</h2><div class="tr" id="ld-tr"></div><div class="lab" id="ld-lab"></div></div></div>
  <p><small>Hover for quick numbers, click any card or bar for the full list.</small></p>`);
  const s=$('#dashboard-tab');
  s.onclick=e=>{const v=e.target.closest('[data-v]'),k=e.target.closest('[data-k]');
   if(v){view=v.dataset.v;drawDash()}else if(k)detail(k.dataset.k);
-  else if(e.target.closest('#ntb')){const p=$('#ntp');p.style.display=p.style.display==='none'?'block':'none';jset('bli_notif_v2_'+E,{read:true});$('#ntb span')&&$('#ntb span').remove()}
+  else if(e.target.closest('#ntb')){const p=$('#ntp');p.style.display=p.style.display==='none'?'block':'none';jset('bli_notif_v3_'+E,{read:true});$('#ntb span')&&$('#ntb span').remove()}
   else if(e.target.closest('#ntx'))$('#ntp').style.display='none';
   else if(e.target.closest('.ck-btn'))clockToggle()};
  drawDash();
@@ -1003,7 +1003,7 @@ const ptUsed=l=>l.filter(x=>x.status!=='Cancelled').reduce((a,x)=>a+x.days,0);
 let ptOpen=null,ptEdit=null;
 function ptLog(l){
  if(!l.length)return '<p>No time off requested yet.</p>';
- const R=12-ptUsed(l),fm=x=>new Date(x+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+ const R=13-ptUsed(l),fm=x=>new Date(x+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
  return '<table><tr><th>Dates</th><th>Days</th><th>Status</th><th></th></tr>'+[...l].reverse().map(x=>{
   const act=x.status==='Pending'?`<button class="bt gh" data-pt="edit" data-id="${x.id}">Change dates</button> <button class="bt gh" data-pt="cancel" data-id="${x.id}">Cancel</button>`:'';
   const st=x.status==='Cancelled'?'<span class="ap-b" style="background:#2a1713;color:#e8907b">Cancelled</span>':`<span class="ap-b ${x.status==='Approved'?'ap-g':'ap-y'}">${x.status}</span>`;
@@ -1015,40 +1015,43 @@ function ptClick(e){
  if(k==='row'){ptOpen=ptOpen===x.id?null:x.id;ptEdit=null}
  else if(k==='edit'){ptOpen=x.id;ptEdit=x.id}
  else if(k==='cancel'){if(!confirm('Cancel this time off request?'))return;x.status='Cancelled';jset('bli_pto_'+E,l)}
- else if(k==='save'){const a=$('#pe-a').value,b=$('#pe-b').value;if(!a||!b||b<a)return alert('Please choose valid dates.');const d=ptDays(a,b);if(!d)return alert('That range has no work days.');if(d>12-(ptUsed(l)-x.days))return alert('That is more PTO than you have available.');x.a=a;x.b=b;x.days=d;ptEdit=null;jset('bli_pto_'+E,l)}
+ else if(k==='save'){const a=$('#pe-a').value,b=$('#pe-b').value;if(!a||!b||b<a)return alert('Please choose valid dates.');const d=ptDays(a,b);if(!d)return alert('That range has no work days.');if(d>13-(ptUsed(l)-x.days))return alert('That is more PTO than you have available.');x.a=a;x.b=b;x.days=d;ptEdit=null;jset('bli_pto_'+E,l)}
  payroll();
 }
 function payroll(){
  const pto=PT(),ws=new Date(weekStart()),we=new Date(weekStart()+6*864e5),f=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
  const stubs='<tr><td colspan="4">No paystubs yet.</td></tr>';
  const ps=sec('payroll-tab',W(`<h1><i class="fa-solid fa-money-check-dollar"></i>Payroll</h1><p>Hours, pay schedule, time off and benefits.</p>
- <div class="g" style="margin-top:14px"><div class="st" style="cursor:default"><b id="pay-wk">0.00</b><span>Hours worked this week</span></div><div class="st" style="cursor:default"><b>Weekly</b><span>Pay period ${f(ws)} to ${f(we)} (Sun to Sat)</span></div><div class="st" style="cursor:default"><b id="pto-bal">${12-ptUsed(pto)}</b><span>PTO days available (of 12)</span></div></div>
+ <div class="g" style="margin-top:14px"><div class="st" style="cursor:default"><b id="pay-wk">0.00</b><span>Hours worked this week</span></div><div class="st" style="cursor:default"><b>Weekly</b><span>Pay period ${f(ws)} to ${f(we)} (Sun to Sat)</span></div><div class="st" style="cursor:default"><b id="pto-bal">${13-ptUsed(pto)}</b><span>PTO days available (of 13)</span></div></div>
  <div class="g2"><div class="c"><h2><i class="fa-solid fa-file-invoice-dollar"></i>Paystubs</h2><table><tr><th>Period</th><th>Hours</th><th>Gross</th><th></th></tr>${stubs}</table><p style="margin-top:8px"><small>Official paystubs and W-2s are in ADP.</small></p><a href="https://my.adp.com" target="_blank" rel="noopener"><button class="bt" style="margin-top:6px">Open ADP (paystubs and W-2s)</button></a></div>
  <div class="c"><h2><i class="fa-solid fa-umbrella-beach"></i>Request time off</h2><label>From</label><input type="date" id="pt-a"><label>To</label><input type="date" id="pt-b"><label>Note</label><input id="pt-n" placeholder="Optional"><button class="bt" id="pt-go" style="margin-top:10px">Submit request</button></div></div>
- <div class="g2"><div class="c"><h2><i class="fa-solid fa-calculator"></i>Paycheck calculator</h2><div class="g2"><div><label>Hours per week</label><input type="number" id="pc-h" value="30"></div><div><label>Hourly rate ($)</label><input type="number" id="pc-r" value="19.75" step=".25"></div><div><label>Federal withholding %</label><input type="number" id="pc-f" value="10"></div><div><label>NC state %</label><input type="number" id="pc-s" value="3.99" step=".01"></div></div><table style="margin-top:10px" id="pc-out"></table><p><small>An estimate only. Your actual withholding depends on your W-4 and ADP.</small></p></div><div class="c"><h2><i class="fa-solid fa-clipboard-list"></i>Time off log</h2>${ptLog(pto)}<p style="margin-top:8px"><small>Part-time employees are not eligible for full-time benefits.</small></p><div style="border-top:1px solid #262b22;margin-top:14px;padding-top:14px"><h2><i class="fa-solid fa-gift"></i>Bonuses &amp; Incentives</h2><p><b>Holiday Bonus Eligibility</b></p><p style="margin-top:6px">Eligible employees who have completed their probationary period and met performance goals will receive a holiday bonus credited on the pay cycle following qualification—<b>$1,250 for full-time employees and $975 for part-time employees.</b></p></div></div></div>`));ps.oninput=calc;ps.onclick=ptClick;
- $('#pt-go').onclick=()=>{const a=$('#pt-a').value,b=$('#pt-b').value;if(!a||!b||b<a)return alert('Please choose valid dates.');const d=ptDays(a,b);if(!d)return alert('That range has no work days.');if(d>12-ptUsed(pto))return alert('That is more PTO than you have available.');const id='r'+Date.now();pto.push({id,a,b,n:$('#pt-n').value,at:new Date().toISOString(),days:d,status:'Pending'});jset('bli_pto_'+E,pto);ptOpen=id;ptEdit=null;payroll()};
+ <div class="g2"><div class="c"><h2><i class="fa-solid fa-calculator"></i>Paycheck calculator</h2><div class="g2"><div><label>Hours per week</label><input type="number" id="pc-h" value="30"></div><div><label>Hourly rate ($)</label><input type="number" id="pc-r" value="19.75" step=".25"></div><div><label>Federal withholding %</label><input type="number" id="pc-f" value="10"></div><div><label>NC state %</label><input type="number" id="pc-s" value="3.99" step=".01"></div></div><table style="margin-top:10px" id="pc-out"></table><p><small>An estimate only. Your actual withholding depends on your W-4 and ADP.</small></p></div><div class="c"><h2><i class="fa-solid fa-clipboard-list"></i>Time off log</h2>${ptLog(pto)}<p style="margin-top:8px"><small>Part-time employees are not eligible for full-time benefits.</small></p><div style="border-top:1px solid #262b22;margin-top:14px;padding-top:14px"><h2><i class="fa-solid fa-gift"></i>Bonuses &amp; Incentives</h2><p><b>Holiday Bonus Eligibility</b></p><p style="margin-top:6px">Eligible employees who have completed their probationary period and met performance goals will receive a holiday bonus credited on the pay cycle following qualification—<b>$1,250 for full-time employees and $995 for part-time employees.</b></p></div></div></div>`));ps.oninput=calc;ps.onclick=ptClick;
+ $('#pt-go').onclick=()=>{const a=$('#pt-a').value,b=$('#pt-b').value;if(!a||!b||b<a)return alert('Please choose valid dates.');const d=ptDays(a,b);if(!d)return alert('That range has no work days.');if(d>13-ptUsed(pto))return alert('That is more PTO than you have available.');const id='r'+Date.now();pto.push({id,a,b,n:$('#pt-n').value,at:new Date().toISOString(),days:d,status:'Pending'});jset('bli_pto_'+E,pto);ptOpen=id;ptEdit=null;payroll()};
  payUI();
 }
 /* ---- calendar ---- */
 const CLOSED=new Set(['2026-12-23','2026-12-24','2026-12-28','2026-12-29','2026-12-30','2026-12-31','2027-01-04','2027-04-22','2027-06-18','2027-07-05','2027-11-24','2027-11-26','2027-12-24']);
 const HOL={'2026-12-25':'Christmas Day','2027-01-01':"New Year's Day",'2027-01-18':'MLK Day','2027-02-15':"Presidents' Day",'2027-03-26':'Good Friday','2027-05-31':'Memorial Day','2027-07-04':'Independence Day','2027-09-06':'Labor Day','2027-10-11':"Indigenous Peoples' Day",'2027-11-11':'Veterans Day','2027-11-25':'Thanksgiving Day','2027-12-25':'Christmas Day'};
 const SHOW_SCHEDULE=true; // role colors and meetings on the calendar
-const GO_LIVE=new Date(2027,0,5); // work days and meetings begin here
+const GO_LIVE=new Date(2027,0,5);
+const TRAIN=new Set(['2026-12-30','2026-12-31','2027-01-01']);
+const MEETINGS_STARTED=false; // meetings show dimmed until they begin // work days and meetings begin here
 const ROLES=[['Land Sourcing Associate','#7dc242'],['Buyer Optimization Associate','#4aa3df'],['Owner Analysis-I','#e0b341']];
 const MEET=[['Agile Meeting','#b07ce8','Mondays'],['Monthly Team Meeting','#e07aa8','1st Thursday'],['Daily Huddle','#3cc3b4','daily, LSA and BOA']];
 let cm=0;
 function calendar(){
  const base=new Date();base.setDate(1);base.setHours(0,0,0,0);
- const s=sec('calendar-tab',W('<h1><i class="fa-solid fa-calendar-days"></i>Work Calendar</h1><p>Company closed dates, paid holidays and the meeting schedule. Work days and meetings begin January 5.</p><div class="cnav"><button class="bt gh" id="cp">&lt; Prev</button><h2 id="ct"></h2><button class="bt gh" id="cn">Next &gt;</button></div><div class="c" style="padding:10px;overflow-x:auto"><div id="cg"></div></div><div class="key">'+ROLES.map(r=>`<span><i style="background:${r[1]}"></i>${r[0]}</span>`).join('')+MEET.map(m=>`<span><i style="background:${m[1]}"></i>${m[0]} (${m[2]})</span>`).join('')+'<span><i style="background:#c0503a"></i>Company closed</span><span><i style="background:#7dc242;opacity:.5"></i>Holiday</span></div><p style="margin-top:8px"><small>Weekends are not work days. The Daily Huddle follows any main meeting that day.</small></p>'));
+ const s=sec('calendar-tab',W('<h1><i class="fa-solid fa-calendar-days"></i>Work Calendar</h1><p>Company closed dates, paid holidays and the meeting schedule. Work days and meetings begin January 5.</p><div class="cnav"><button class="bt gh" id="cp">&lt; Prev</button><h2 id="ct"></h2><button class="bt gh" id="cn">Next &gt;</button></div><div class="c" style="padding:10px;overflow-x:auto"><div id="cg"></div></div><div class="key">'+ROLES.map(r=>`<span><i style="background:${r[1]}"></i>${r[0]}</span>`).join('')+MEET.map(m=>`<span style="${MEETINGS_STARTED?'':'opacity:.45'}"><i style="background:${m[1]}"></i>${m[0]} (${m[2]})</span>`).join('')+'<span><i style="background:#f0a04b"></i>Training</span>'+'<span><i style="background:#c0503a"></i>Company closed</span><span><i style="background:#7dc242;opacity:.5"></i>Holiday</span></div><p style="margin-top:8px"><small>Weekends are not work days. The Daily Huddle follows any main meeting that day.</small></p>'));
  const draw=()=>{const m=new Date(base.getFullYear(),base.getMonth()+cm,1),first=m.getDay(),dim=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
   $('#ct').textContent=m.toLocaleDateString('en-US',{month:'long',year:'numeric'});let h='<table class="cal"><tr>'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>'<th>'+d+'</th>').join('')+'</tr><tr>';
   for(let i=0;i<first;i++)h+='<td class="x"></td>';
   for(let d=1;d<=dim;d++){const dow=(first+d-1)%7;if(dow===0&&d>1)h+='</tr><tr>';const k=`${m.getFullYear()}-${pad(m.getMonth()+1)}-${pad(d)}`,hn=HOL[k],cl=CLOSED.has(k)||hn;
    let x=hn?`<span class="hl h">${hn}</span>`:'';if(cl)x+='<span class="hl c">Company closed</span>';
+   if(TRAIN.has(k))x+='<span class="hl" style="background:#f0a04b22;color:#f0a04b;border-left:3px solid #f0a04b">Training</span>';
    if(SHOW_SCHEDULE&&!cl&&dow>0&&dow<6&&new Date(m.getFullYear(),m.getMonth(),d)>=GO_LIVE){
     x+='<div class="rbs">'+ROLES.map((r,i)=>`<i title="${r[0]}" style="background:${i<2||dow<5?r[1]:'transparent'}"></i>`).join('')+'</div>';
     const ev=[];if(dow===1)ev.push(MEET[0]);if(dow===4&&d<=7)ev.push(MEET[1]);ev.push(MEET[2]);
-    x+=ev.map(e=>`<span class="hl" style="background:${e[1]}22;color:${e[1]};border-left:3px solid ${e[1]}">${e[0]}</span>`).join('')}
+    x+=ev.map(e=>`<span class="hl" style="background:${e[1]}22;color:${e[1]};border-left:3px solid ${e[1]};${MEETINGS_STARTED?'':'opacity:.4'}">${e[0]}</span>`).join('')}
    h+=`<td class="${dow%6?'':'wk'}"><b>${d}</b>${x}</td>`}
   for(let i=(first+dim)%7;i&&i<7;i++)h+='<td class="x"></td>';$('#cg').innerHTML=h+'</tr></table>';$('#cp').style.visibility=cm?'visible':'hidden';$('#cn').style.visibility=cm<5?'visible':'hidden'};
  s.onclick=e=>{if(e.target.id==='cp')cm--;else if(e.target.id==='cn')cm++;else return;draw()};draw();
@@ -1212,8 +1215,8 @@ window.buildAudraTabs=function(user){
 <li class="nav-item" onclick="switchTab('employee-details-tab', this)"><i class="fa-solid fa-user"></i> Employee Details</li>
 <li class="nav-item" onclick="switchTab('equipment-tab', this)"><i class="fa-solid fa-box-open"></i> Equipment &amp; Shipment</li>
 <li class="nav-item" onclick="switchTab('paperwork-tab', this)"><i class="fa-solid fa-file-contract"></i> Important Paperwork</li>
-<li class="nav-item locked" onclick="handleLockedTabClick('Tasks & Checklist', 'Tasks and Checklists are currently locked.')"><i class="fa-solid fa-list-check"></i> Tasks &amp; Checklist <i class="fa-solid fa-lock"></i></li>
 <li class="nav-item" onclick="switchTab('training-tab', this)"><i class="fa-solid fa-graduation-cap"></i> Training Details</li>
+<li class="nav-item locked" onclick="handleLockedTabClick('Training Portal', 'The Training Portal is locked until 9:00am on the day your training begins.')"><i class="fa-solid fa-chalkboard-user"></i> Training Portal <i class="fa-solid fa-lock"></i></li>
 <li class="nav-item" onclick="switchTab('orientation-tab', this)"><i class="fa-solid fa-compass"></i> Orientation</li>
 <li class="nav-item" onclick="switchTab('clock-tab', this)"><i class="fa-solid fa-clock"></i> Clock In / Out</li>
 <li class="nav-item" onclick="switchTab('payroll-tab', this)"><i class="fa-solid fa-money-check-dollar"></i> Payroll</li>
@@ -1444,12 +1447,13 @@ window.buildAudraTabs=function(user){
                             <h3 style="font-size: 16px; color: var(--dark-green); margin-bottom: 15px;"><i class="fa-solid fa-id-card"></i> Official Employee Record</h3>
                             <div class="details-grid" style="margin-bottom: 15px;">
                                 <div class="data-field"><label>Employee ID</label><span>BLI0842LAN</span></div>
-<div class="data-field"><label>Employee Status</label><span>On-hold</span></div>
+<div class="data-field"><label>Employee Status</label><span>Active</span></div>
 <div class="data-field"><label>Employment Status</label><span>Part Time</span></div>
 <div class="data-field"><label>Department</label><span>Land Analysis</span></div>
 <div class="data-field"><label>Position Title</label><span>Land Sourcing Associate</span></div>
 <div class="data-field"><label>BOA Partner</label><span>Donald S.</span></div>
 <div class="data-field"><label>Region</label><span>South</span></div>
+<div class="data-field"><label>Hours Per Week</label><span>29</span></div>
                             </div>
 
                             <div class="data-field data-field-full" style="margin-bottom: 15px;">
@@ -1470,10 +1474,10 @@ window.buildAudraTabs=function(user){
 <div class="data-field"><label>Pay Period</label><span>Sunday-Saturday</span></div>
 <div class="data-field"><label>Pay Schedule</label><span>Weekly</span></div>
 <div class="data-field"><label>Pay Form</label><span>Direct Deposit</span></div>
-<div class="data-field"><label>Work Schedule</label><span>TBD</span></div>
-<div class="data-field"><label>Work Shift</label><span>7:00AM-1:00PM</span></div>
-<div class="data-field"><label>Lunch</label><span>30 minutes paid</span></div>
-<div class="data-field"><label>Breaks</label><span>Two 15-min breaks</span></div>
+<div class="data-field"><label>Work Schedule</label><span>Monday-Friday</span></div>
+<div class="data-field"><label>Work Shift</label><span>7:30AM-1:30PM</span></div>
+<div class="data-field"><label>Lunch</label><span>40 minutes paid</span></div>
+<div class="data-field"><label>Breaks</label><span>Two 20-min breaks</span></div>
                             </div>
                         </div>
                     </section>
@@ -2093,6 +2097,7 @@ window.buildAudraTabs=function(user){
             const navFor = id => [...document.querySelectorAll('.nav-item')].find(n => (n.getAttribute('onclick') || '').includes("'" + id + "'"));
             const hits = [];
             secs.forEach(x => {
+                if (x.id === 'todo-tab') return;
                 const txt = x.textContent.replace(/\s+/g, ' ').trim(), i = txt.toLowerCase().indexOf(q);
                 if (i < 0) return;
                 const nav = navFor(x.id), title = nav ? nav.textContent.trim() : ((x.querySelector('h1') || {}).textContent || x.id);
