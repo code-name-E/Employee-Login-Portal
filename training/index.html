@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B. Loomis Investments – Training</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0f0c;--panel:#151813;--line:#262b22;--text:#eef1ea;--mute:#a3ab9a;--green:#7dc242;--green-d:#4f8a22;--char:#2d2f31;
+--serif:'Fraunces',Georgia,serif;--sans:'Inter',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--bg);color:var(--text);font:16px/1.6 var(--sans)}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:rgba(13,15,12,.94);border-bottom:1px solid var(--line);padding:14px 24px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:1000px;margin:auto}
+.brand{font-family:var(--serif);font-size:18px}.brand b{color:var(--green)}
+#pct{color:var(--mute);font-size:14px}
+.bar{max-width:1000px;margin:10px auto 0;height:6px;background:var(--line);border-radius:6px;overflow:hidden}
+#fill{height:100%;width:0;background:linear-gradient(90deg,var(--green-d),var(--green));transition:width .6s ease}
+.dots{display:flex;gap:8px;max-width:1000px;margin:10px auto 0;flex-wrap:wrap}
+.dots button{background:none;border:1px solid var(--line);border-radius:20px;padding:3px 12px;font-size:13px;color:var(--mute)}
+.dots button.on{border-color:var(--green);color:var(--text)}
+.dots button.done{color:var(--green)}
+main{max-width:1000px;margin:auto;padding:36px 24px 100px}
+section{display:none}section.show{display:block;animation:in .5s ease}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(34px,6vw,58px);line-height:1.08;margin-bottom:14px}
+h1 em{font-style:normal;color:var(--green)}
+h2{font-family:var(--serif);font-weight:600;font-size:24px;margin:34px 0 12px}
+.lead{color:var(--mute);max-width:62ch;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.card h3{font-family:var(--serif);font-size:19px;margin-bottom:6px}
+.card p,.card li{color:var(--mute);font-size:15px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button,.chip{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-size:14px}
+.tabs button.on{background:var(--green);color:#10200a;border-color:var(--green);font-weight:600}
+.chip{display:inline-block;margin:0 6px 6px 0;padding:4px 12px;color:var(--mute)}
+.stats{display:flex;gap:14px;flex-wrap:wrap;margin:22px 0}
+.stat{flex:1;min-width:150px;border-left:3px solid var(--green);padding-left:14px}
+.stat b{font-family:var(--serif);font-size:38px;display:block;line-height:1.1}
+.stat span{color:var(--mute);font-size:14px}
+.acc{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--panel)}
+.acc button{width:100%;text-align:left;background:none;border:0;padding:13px 16px;font-weight:500;display:flex;justify-content:space-between}
+.acc button::after{content:"+";color:var(--green);transition:transform .25s}
+.acc.open button::after{transform:rotate(45deg)}
+.acc div{max-height:0;overflow:hidden;transition:max-height .35s ease;padding:0 16px;color:var(--mute);font-size:15px}
+.acc.open div{max-height:340px;padding-bottom:14px}
+.flip{perspective:900px;height:150px;cursor:pointer;border:0;background:none;text-align:left}
+.flip i{display:block;position:relative;height:100%;transition:transform .6s;transform-style:preserve-3d;font-style:normal}
+.flip.on i{transform:rotateY(180deg)}
+.flip i span{position:absolute;inset:0;padding:18px;border-radius:12px;border:1px solid var(--line);backface-visibility:hidden;background:var(--panel)}
+.flip i span:last-child{transform:rotateY(180deg);background:#1b2615;border-color:var(--green-d);font-size:15px;color:var(--text)}
+.flip small{display:block;color:var(--green);font-size:13px;margin-bottom:6px}
+.flip strong{font-family:var(--serif);font-size:20px;font-weight:600}
+.line{position:relative;padding-left:26px;border-left:2px solid var(--line);margin-left:8px}
+.ev{position:relative;margin-bottom:14px}
+.ev button{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;text-align:left;width:100%}
+.ev button::before{content:"";position:absolute;left:-35px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--green)}
+.ev.open button::before{background:var(--green)}
+.ev p{max-height:0;overflow:hidden;transition:max-height .4s;color:var(--mute);font-size:15px}
+.ev.open p{max-height:200px;padding-top:8px}
+.pick{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.pick button{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 16px;text-align:left}
+.pick button.on{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+.pick small{display:block;color:var(--mute);font-size:12px}
+.paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:18px}
+.path h3{font-family:var(--serif);font-size:17px;margin-bottom:10px;color:var(--green)}
+.rung{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:14px;position:relative;margin-bottom:22px;opacity:.18;transform:translateX(-10px);transition:all .45s}
+.rung.lit{opacity:1;transform:none;border-color:var(--green-d)}
+.rung:not(:last-child)::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:22px;background:var(--line)}
+.rung.lit:not(:last-child)::after{background:var(--green)}
+.rung:last-child.lit{background:var(--green);color:#10200a;font-weight:600}
+.note{background:#1b2615;border:1px solid var(--green-d);border-radius:10px;padding:14px 16px;font-size:15px;margin:16px 0}
+.btn{background:var(--green);color:#10200a;border:0;border-radius:8px;padding:11px 22px;font-weight:600}
+.btn.ghost{background:none;color:var(--text);border:1px solid var(--line)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.q{margin-bottom:16px}.q p{margin-bottom:8px;font-weight:500}
+.q button{margin:0 8px 8px 0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 14px}
+.q button.ok{border-color:var(--green);background:#1b2615}.q button.no{border-color:#8a3a2a;opacity:.6}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.chk input{margin-top:5px;accent-color:var(--green);width:17px;height:17px;flex:none}
+.chk span{color:var(--mute)}
+nav{position:fixed;bottom:0;left:0;right:0;background:rgba(13,15,12,.96);border-top:1px solid var(--line);padding:12px 24px;z-index:5}
+nav div{max-width:1000px;margin:auto;display:flex;justify-content:space-between}
+#done{text-align:center;padding:30px 10px}
+#done .tick{width:70px;height:70px;border-radius:50%;background:var(--green);color:#10200a;display:grid;place-items:center;font-size:36px;margin:0 auto 18px;animation:pop .5s}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+#done ul{text-align:left;max-width:440px;margin:16px auto;color:var(--mute)}
+.chartwrap{overflow-x:auto;padding-bottom:10px}
+.tree{width:max-content;margin:0 auto 50px}
+.troot{display:table;margin:0 auto 14px;border:2px solid var(--green);border-radius:10px;padding:10px 24px;font-family:var(--serif);font-size:18px;background:#1b2615}
+.trow{display:flex;gap:34px;align-items:flex-start;justify-content:center;border-top:2px solid var(--line);padding-top:14px}
+.grp{display:flex;flex-direction:column;align-items:center}
+.ghead{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 14px;font-size:14px;margin-bottom:12px;text-align:center}
+.cols{display:flex;gap:14px;border-top:2px solid var(--line);padding-top:14px}
+.chain{width:172px}.chain.merge{margin-top:6px}
+.clabel{color:var(--green);font-size:13px;font-weight:600;margin-bottom:8px;min-height:38px}
+.tree .rung{opacity:1;transform:none;border-color:var(--line)}
+.tree .rung.dim{opacity:.15;transform:translateX(-10px)}
+.tree .rung.top{background:var(--green);color:#10200a;font-weight:600}
+.tree .rung:not(:last-child)::after{background:var(--green-d)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.dots button.lock{opacity:.45;cursor:not-allowed}.dots button.lock:hover{border-color:var(--line)}
+.dots button.done{border-color:var(--green-d)}
+.acc.done{border-color:var(--green);background:#1b2615}
+.card.done{border-color:var(--green);background:#1b2615}
+.acc .quizlist{display:block;margin-top:6px;padding:0;max-height:none}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div class="brand"><b>B.</b> Loomis Investments · Training</div><div id="pct">0% complete</div></div>
+ <div class="bar"><div id="fill"></div></div>
+ <div class="dots" id="dots"></div>
+</header>
+<main>
+<section id="s0" class="show">
+ <h1>Welcome. <em>Land Sourcing Associate</em> Training</h1>
+ <p class="lead">This training is remote, self paced, and requires a minimum passing score of 80% on each quiz in every module. Each module must be completed at 100% before being able to continue to the next portion.</p>
+ <div class="stats">
+  <div class="stat"><b data-n="10">0</b><span>training modules</span></div>
+  <div class="stat"><b data-n="18">0</b><span>training hours</span></div>
+  <div class="stat"><b data-n="3">0</b><span>training days</span></div>
+ </div>
+ <h2>Training Day Scope</h2>
+ <div class="grid">
+  <div class="card"><h3>Day 1</h3><p>Module 1<br>Module 2</p></div>
+  <div class="card"><h3>Day 2</h3><p>Module 3<br>Module 4<br>Module 5<br>Module 6</p></div>
+  <div class="card"><h3>Day 3</h3><p>Module 7<br>Module 8<br>Module 9<br>Module 10</p></div>
+ </div>
+ <h2>The training modules that will be discussed</h2>
+ <p class="lead">Tap a module to see what it covers.</p>
+ <div id="svc"></div>
+ <h2>Training start time is set, but lunch, and break blocks you can take at your own time.</h2>
+ <div class="pick" id="puz"></div>
+ <div class="note" id="puzTxt">Pick an item above.</div>
+ <h2>Wednesday’s Training Exception</h2>
+ <div class="note">To all employees that chose to train on Wednesday, 12/30/2026 and was affected by the technical difficulties that resulted in training being delayed until TBD, you will be credited for the full 6 hours of training, even if you do finish training before the allotted time. Only for today’s training, you can complete Module 1 and Module 2 today at any moment that they become available. The owner has been working on the issue since early this morning with plans to have it solved within the next few hours OR sooner, either way you will be constantly updated. Regular schedule for training day 2 and day 3 will remain as originally scheduled as the remaining modules are not experiencing any technical difficulties and are working and recording progress fine.</div>
+</section>
+<section id="s1">
+ <h1>Module 1: <em>Admin &amp; HR Onboarding</em></h1>
+ <h2>Icebreaker: introduce yourself to the team</h2>
+ <p class="lead">Create a PowerPoint presentation of you. Use Canva, Google Sites, PowerPoint or anything you like, with audio and/or text answers. It can run 2 to 5 minutes if you choose to present. Presenting is optional, but your department can see it.</p>
+ <div class="note">Complete it now or any time before our first monthly team meeting. Upload it to the Google Drive link shared in the updates. At first you will only see yours and your partners’ slides, then every cohort’s once the last one uploads.</div>
+ <h2>Include these, check them off as you plan</h2>
+ <div id="ice"></div>
+</section>
+<section id="s2"><h1>Module 2: <em>Company Culture &amp; Alignment</em></h1><p class="lead">Module content will appear here.</p></section>
+<section id="s3"><h1>Module 3: <em>Geographic Scope &amp; Regions</em></h1><p class="lead">Module content will appear here.</p></section>
+<section id="s4"><h1>Module 4: <em>Market Intelligence &amp; Analysis</em></h1><p class="lead">Module content will appear here.</p></section>
+<section id="s5"><h1>Module 5: <em>BOA Buy Box Analytics</em></h1><p class="lead">Module content will appear here.</p></section>
+<section id="s6"><h1>Module 6: <em>Land Sourcing Strategies</em></h1><p class="lead">Module content will appear here.</p></section>
+<section id="s7"><h1>Module 7: <em>Property Due Diligence &amp; Compliance</em></h1><p class="lead">Module content will appear here.</p></section>
+<section id="s8"><h1>Module 8: <em>Proprietary Sourcing Tools</em></h1><p class="lead">Module content will appear here.</p></section>
+<section id="s9"><h1>Module 9: <em>Pipeline Escalation Protocols</em></h1><p class="lead">Module content will appear here.</p></section>
+<section id="s10"><h1>Module 10: <em>Information &amp; Record Management</em></h1><p class="lead">Module content will appear here.</p></section>
+</main>
+<nav><div><button class="btn ghost" id="back" style="visibility:hidden">Back</button><button class="btn" id="next" disabled>Begin</button></div></nav>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h)e.innerHTML=h;return e};
+const STEPS=['Start',...Array.from({length:10},(_,i)=>'M'+(i+1))];
+$('#dots').innerHTML=STEPS.map((n,i)=>'<button class="'+(i?'lock':'on')+'"'+(i?' aria-disabled="true" tabindex="-1"':'')+'>'+n+'</button>').join('');
+function countUp(){$$('[data-n]').forEach(e=>{const n=+e.dataset.n;let t0;const f=t=>{t0=t0||t;const k=Math.min((t-t0)/1200,1);e.textContent=Math.round(n*k);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
+const MODS=[[1, "Admin & HR Onboarding", "Core setup, payment systems, ADP benefits, software downloads, and credentials. You will finish your administrative enrollment and confirm access to every company tool."], [2, "Company Culture & Alignment", "Employee handbook, NDA compliance, goal setting, agile meetings, and self-reflections. You will learn the expectations that guide how our team works together."], [3, "Geographic Scope & Regions", "Understanding defined target territories and operational boundaries. You will learn to keep your sourcing inside your assigned regions."], [4, "Market Intelligence & Analysis", "Researching market dynamics, data trends, and competitive landscapes. You will turn raw market data into sourcing strategies."], [5, "BOA Buy Box Analytics", "Deciphering builder buy boxes obtained by Buyer Optimization (BOA), action items, and search initiation. You will learn to turn each buy box into repeatable search steps."], [6, "Land Sourcing Strategies", "Finding listings via Zillow, Facebook Groups, agent networking, and alternative channels. You will practice consistent filtering to build steady lead volume."], [7, "Property Due Diligence & Compliance", "Verifying criteria using external sites like FEMA flood maps, the Wetlands Mapper, county utilities, etc. You will learn to spot red flags and document your findings."], [8, "Proprietary Sourcing Tools", "Mastering internal company software, including the Buy Box Crawler, Zillow Scanner, and BLICON. You will learn to fold their results into your daily workflow."], [9, "Pipeline Escalation Protocols", "Managing deal progression, handling bottlenecks, and executing escalation workflows. You will learn when and how to escalate so no opportunity is lost."], [10, "Information & Record Management", "Compliance, file organization, data storage, and document retention. You will keep audit-ready records that support the whole team."]];
+MODS.forEach(([n,t,d])=>{const a=el('div','acc','<button>Module '+n+': '+t.replace(/&/g,'&amp;')+'</button><div>'+d.replace(/&/g,'&amp;')+'</div>');a.firstChild.onclick=()=>a.classList.toggle('open');$('#svc').append(a)});
+const PUZ={'Start time':'9:00am-3:00pm','Lunch':'30 minutes paid lunch','Break':'15 minutes paid'};
+Object.keys(PUZ).forEach(k=>{const b=el('button','',k);b.onclick=()=>{$$('#puz button').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#puzTxt').textContent=PUZ[k]};$('#puz').append(b)});
+['Your name','Department and current position title','Region you work in','Birthday (month and day, year is optional)','Where you are from and the state you live in now','Your top three pet peeves','Where you see yourself in 5 years','If you could relive one year, which and why','One state and one country you have always wanted to visit','Two truths and a lie'].forEach(t=>$('#ice').append(el('label','chk','<input type="checkbox"><span>'+t+'</span>')));
+/* module progress and unlocking */
+const QUIZ={1:['bli-m1-v3',['Your role','Your region','Paperwork','Tools','Installs']],2:['bli-m2-v2',['Handbook','Agreements','Goals','Meetings','Reflection']]};
+const passed=n=>{if(!QUIZ[n])return false;try{const s=JSON.parse(localStorage.getItem(QUIZ[n][0])).s;return QUIZ[n][1].every((_,i)=>s[i+1]!=null)}catch(e){return false}};
+const unlocked=n=>!!QUIZ[n]&&(n===1||(passed(n-1)&&unlocked(n-1)));
+const go=n=>location.href='lsa-module-'+n+'.html'+location.search;
+function progress(){
+ const done=[1,2,3,4,5,6,7,8,9,10].filter(n=>passed(n)&&unlocked(n));
+ $$('#dots button').forEach((b,n)=>{if(!n)return;const open=unlocked(n),ok=done.includes(n);
+  b.className=ok?'done':open?'':'lock';b.textContent=(ok?'✓ ':'')+'M'+n;
+  if(open){b.removeAttribute('aria-disabled');b.removeAttribute('tabindex');b.onclick=()=>go(n)}else{b.setAttribute('aria-disabled','true');b.tabIndex=-1;b.onclick=null}});
+ $$('#svc .acc').forEach((a,i)=>{const ok=done.includes(i+1);a.classList.toggle('done',ok);a.firstChild.textContent=(ok?'✓ ':'')+'Module '+MODS[i][0]+': '+MODS[i][1]});
+ $$('.grid .card').forEach(c=>{const m=(c.textContent.match(/Module \d+/g)||[]).map(x=>+x.slice(7));c.classList.toggle('done',m.every(n=>done.includes(n)))});
+ $('#fill').style.width=done.length*10+'%';$('#pct').textContent=done.length*10+'% complete';
+ const next=[1,2,3].find(n=>!done.includes(n)),b=$('#next');
+ b.textContent=next===1?'Begin':'Module '+next;b.disabled=!unlocked(next);b.onclick=()=>go(next);
+}
+Object.entries(QUIZ).forEach(([n,q])=>$$('#svc .acc')[n-1].lastChild.insertAdjacentHTML('beforeend','<div class="quizlist">Quizzes (80% to pass): '+q[1].join(', ')+'</div>'));
+progress();addEventListener('pageshow',progress);
+countUp();
+</script>
+</body>
+</html>
