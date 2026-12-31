@@ -973,17 +973,17 @@ function drawDash(){
  $('#ld-lab').innerHTML=r.length>1?r.map(i=>`<small>${WD[i].getMonth()+1}/${WD[i].getDate()}</small>`).join(''):'';
 }
 function dashboard(){
- const n=jget('bli_notif_v3_'+E,{read:false});
+ const n=jget('bli_notif_v4_'+E,{read:false}),old=jget('bli_notif_v3_'+E,{read:false});
  $('#dashboard-tab').innerHTML=W(`<h1><i class="fa-solid fa-chart-line"></i>Welcome back, ${U.name.split(' ')[0]}</h1><p>Your live performance dashboard.</p>
- <div class="c" style="margin-top:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><button class="bt ck-btn"></button><span class="ck-st"></span><button class="bt gh" id="ntb" style="margin-left:auto">Notifications ${n.read?'':'<span class="ap-b ap-g">14</span>'}</button></div>
- <div class="c" id="ntp" style="display:none"><h2><i class="fa-solid fa-bell"></i>Notifications</h2><ul style="padding-left:18px;line-height:1.8"><li>Orientation complete. Welcome to the team!</li><li>Your status is active.</li><li>New holiday bonus eligibility details have been updated under your Payroll tab</li><li>New employee information has been updated</li><li>Employee lunch time and break time has increased</li><li>Employee paid time off (PTO) has increased by (1) day</li><li>Employee Training portal has been added but is locked until 9:00am.</li><li>Training will begin on Wednesday OR Thursday and will take place INSIDE the portal.</li><li>Training will be accessible at 9:00am on the day your training begins and last until 3:00pm.</li><li>Training will be remote only, self-paced, and lunch/break times will be provided in Training portal.</li><li>Training pay will follow a regular pay schedule and will be paid on January 6th instead of immediately after.</li><li>Training pay will be at your regular pay rate and paid directly by the owner on January 6th.</li><li>Probation Period will be 60-90 days and will begin on January 5th.</li><li>B. Loomis Investments is closed from December 23rd - January 4th. HAPPY HOLIDAYS!</li></ul><button class="bt gh" id="ntx">Collapse</button></div>
+ <div class="c" style="margin-top:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><button class="bt ck-btn"></button><span class="ck-st"></span><button class="bt gh" id="ntb" style="margin-left:auto">Notifications ${n.read?'':'<span class="ap-b ap-g">'+(old.read?3:17)+'</span>'}</button></div>
+ <div class="c" id="ntp" style="display:none"><h2><i class="fa-solid fa-bell"></i>Notifications</h2><ul style="padding-left:18px;line-height:1.8"><li><span class="ap-b ap-g">New</span> Training Module 1 and Module 2 are now working and ready for you to complete.</li><li><span class="ap-b ap-g">New</span> Modules 1 and 2 will not close on you. Finish both and pass every quiz, and you can move on to Modules 3–6 when they unlock tomorrow.</li><li><span class="ap-b ap-g">New</span> Did you switch positions or shifts after signing your contracts? An addendum will be sent sometime this week to correct those agreements with your accurate information.</li><li>Orientation complete. Welcome to the team!</li><li>Your status is active.</li><li>New holiday bonus eligibility details have been updated under your Payroll tab</li><li>New employee information has been updated</li><li>Employee lunch time and break time has increased</li><li>Employee paid time off (PTO) has increased by (1) day</li><li>Employee Training portal has been added but is locked until 9:00am.</li><li>Training will begin on Wednesday OR Thursday and will take place INSIDE the portal.</li><li>Training will be accessible at 9:00am on the day your training begins and last until 3:00pm.</li><li>Training will be remote only, self-paced, and lunch/break times will be provided in Training portal.</li><li>Training pay will follow a regular pay schedule and will be paid on January 6th instead of immediately after.</li><li>Training pay will be at your regular pay rate and paid directly by the owner on January 6th.</li><li>Probation Period will be 60-90 days and will begin on January 5th.</li><li>B. Loomis Investments is closed from December 23rd - January 4th. HAPPY HOLIDAYS!</li></ul><button class="bt gh" id="ntx">Collapse</button></div>
  <div class="tabs" id="ld-view"></div><div class="g" id="ld-stats"></div>
  <div class="g2" id="ld-g2"><div class="c"><h2><i class="fa-solid fa-filter"></i>Pipeline funnel</h2><div id="ld-fn"></div></div><div class="c" id="ld-trc"><h2><i class="fa-solid fa-chart-column"></i>Daily sourced vs. matched</h2><div class="tr" id="ld-tr"></div><div class="lab" id="ld-lab"></div></div></div>
  <p><small>Hover for quick numbers, click any card or bar for the full list.</small></p>`);
  const s=$('#dashboard-tab');
  s.onclick=e=>{const v=e.target.closest('[data-v]'),k=e.target.closest('[data-k]');
   if(v){view=v.dataset.v;drawDash()}else if(k)detail(k.dataset.k);
-  else if(e.target.closest('#ntb')){const p=$('#ntp');p.style.display=p.style.display==='none'?'block':'none';jset('bli_notif_v3_'+E,{read:true});$('#ntb span')&&$('#ntb span').remove()}
+  else if(e.target.closest('#ntb')){const p=$('#ntp');p.style.display=p.style.display==='none'?'block':'none';jset('bli_notif_v4_'+E,{read:true});$('#ntb span')&&$('#ntb span').remove()}
   else if(e.target.closest('#ntx'))$('#ntp').style.display='none';
   else if(e.target.closest('.ck-btn'))clockToggle()};
  drawDash();
@@ -1216,7 +1216,7 @@ window.buildAudraTabs=function(user){
 <li class="nav-item" onclick="switchTab('equipment-tab', this)"><i class="fa-solid fa-box-open"></i> Equipment &amp; Shipment</li>
 <li class="nav-item" onclick="switchTab('paperwork-tab', this)"><i class="fa-solid fa-file-contract"></i> Important Paperwork</li>
 <li class="nav-item" onclick="switchTab('training-tab', this)"><i class="fa-solid fa-graduation-cap"></i> Training Details</li>
-<li class="nav-item locked" onclick="handleLockedTabClick('Training Portal', 'The Training Portal is locked until 9:00am on the day your training begins.')"><i class="fa-solid fa-chalkboard-user"></i> Training Portal <i class="fa-solid fa-lock"></i></li>
+<li class="nav-item" onclick="switchTab('training-portal-tab', this); openTrainingPortal()"><i class="fa-solid fa-chalkboard-user"></i> Training Portal</li>
 <li class="nav-item" onclick="switchTab('orientation-tab', this)"><i class="fa-solid fa-compass"></i> Orientation</li>
 <li class="nav-item" onclick="switchTab('clock-tab', this)"><i class="fa-solid fa-clock"></i> Clock In / Out</li>
 <li class="nav-item" onclick="switchTab('payroll-tab', this)"><i class="fa-solid fa-money-check-dollar"></i> Payroll</li>
@@ -1578,6 +1578,27 @@ window.buildAudraTabs=function(user){
 
                     <!-- 7. ORIENTATION TAB -->
                     <section id="orientation-tab" class="tab-section"></section>
+
+                    <!-- TRAINING PORTAL TAB -->
+                    <section id="training-portal-tab" class="tab-section">
+                        <style>
+                            .content-area:has(#training-portal-tab.active), #main-content-area:has(#training-portal-tab.active) { max-width: none; padding: 12px 16px; }
+                            #training-wrap { display: flex; flex-direction: column; gap: 8px; height: calc(100vh - 100px); min-height: 460px; }
+                            #training-wrap.full { position: fixed; inset: 0; z-index: 9000; height: auto; min-height: 0; padding: 8px; background: #0d0f0c; }
+                            #training-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+                            #training-bar h2 { margin: 0; font: 600 22px Fraunces, Georgia, serif; color: #1b2615; }
+                            #training-wrap.full h2 { color: #eef1ea; }
+                            #training-full { background: #2e7d32; color: #fff; border: 0; border-radius: 6px; padding: 9px 16px; font-weight: 700; cursor: pointer; }
+                            #training-frame { flex: 1; width: 100%; border: 1px solid #e0e0e0; border-radius: 8px; background: #0d0f0c; }
+                        </style>
+                        <div id="training-wrap">
+                            <div id="training-bar">
+                                <h2><i class="fa-solid fa-chalkboard-user"></i> Training Portal</h2>
+                                <button id="training-full" type="button" onclick="trainingFull()">Full screen</button>
+                            </div>
+                            <iframe id="training-frame" title="Training" allowfullscreen></iframe>
+                        </div>
+                    </section>
 
                     <!-- 8. SAVED NOTES SECTION -->
                     <section id="saved-notes-tab" class="tab-section">
@@ -1979,6 +2000,24 @@ window.buildAudraTabs=function(user){
         function closeLockedModal() {
             document.getElementById("locked-tab-modal").style.display = "none";
         }
+
+        // Loads the training pages the first time the tab is opened, so her place is kept when she switches tabs
+        function openTrainingPortal() {
+            const frame = document.getElementById('training-frame');
+            if (!frame.getAttribute('src')) frame.src = 'training/index.html?' + new URLSearchParams({ name: usersData.audra.name });
+        }
+
+        // Full screen for training; Esc or the same button brings her back
+        function trainingFull() {
+            const wrap = document.getElementById('training-wrap');
+            const on = wrap.classList.toggle('full');
+            document.getElementById('training-full').textContent = on ? 'Exit full screen' : 'Full screen';
+            if (on && wrap.requestFullscreen) wrap.requestFullscreen().catch(() => {});
+            else if (!on && document.fullscreenElement) document.exitFullscreen();
+        }
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement && document.getElementById('training-wrap')?.classList.contains('full')) trainingFull();
+        });
 
         function switchTab(tabId, element) {
             activeTabBeforeSearch = tabId;
