@@ -172,7 +172,7 @@ const PUZ={'Start time':'9:00am-3:00pm','Lunch':'30 minutes paid lunch','Break':
 Object.keys(PUZ).forEach(k=>{const b=el('button','',k);b.onclick=()=>{$$('#puz button').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#puzTxt').textContent=PUZ[k]};$('#puz').append(b)});
 ['Your name','Department and current position title','Region you work in','Birthday (month and day, year is optional)','Where you are from and the state you live in now','Your top three pet peeves','Where you see yourself in 5 years','If you could relive one year, which and why','One state and one country you have always wanted to visit','Two truths and a lie'].forEach(t=>$('#ice').append(el('label','chk','<input type="checkbox"><span>'+t+'</span>')));
 /* module progress and unlocking */
-const QUIZ={1:['bli-m1-v3',['Your role','Your region','Paperwork','Tools','Installs']],2:['bli-m2-v2',['Handbook','Agreements','Goals','Meetings','Reflection']],3:['bli-m3-v2',['Target Territories','Geographic Boundaries','Florida','Tennessee','Texas','Region Operations','Active vs Restricted','Parameter Sourcing']],4:['bli-m4-v4',['Market Dynamics','Reading Shifts','Research','Ways to Research','Data Trends','Competition','Raw Data']]};
+const QUIZ={1:['bli-m1-v3',['Your role','Your region','Paperwork','Tools','Installs']],2:['bli-m2-v2',['Handbook','Agreements','Goals','Meetings','Reflection']],3:['bli-m3-v2',['Target Territories','Geographic Boundaries','Florida','Tennessee','Texas','Region Operations','Active vs Restricted','Parameter Sourcing']],4:['bli-m4-v4',['Market Dynamics','Reading Shifts','Research','Ways to Research','Data Trends','Competition','Raw Data']],5:['bli-m5-v1',['What is a Buy Box','How to Read','From Your BOA','Deciphering','Action Items','Search Initiation','Target Property']]};
 const passed=n=>{if(!QUIZ[n])return false;try{const s=JSON.parse(localStorage.getItem(QUIZ[n][0])).s;return QUIZ[n][1].every((_,i)=>s[i+1]!=null)}catch(e){return false}};
 const unlocked=n=>!!QUIZ[n]&&(n===1||(passed(n-1)&&unlocked(n-1)));
 const go=n=>location.href='lsa-module-'+n+'.html'+location.search;
@@ -184,7 +184,7 @@ function progress(){
  $$('#svc .acc').forEach((a,i)=>{const ok=done.includes(i+1);a.classList.toggle('done',ok);a.firstChild.textContent=(ok?'✓ ':'')+'Module '+MODS[i][0]+': '+MODS[i][1]});
  $$('.grid .card').forEach(c=>{const m=(c.textContent.match(/Module \d+/g)||[]).map(x=>+x.slice(7));c.classList.toggle('done',m.every(n=>done.includes(n)))});
  $('#fill').style.width=done.length*10+'%';$('#pct').textContent=done.length*10+'% complete';
- const next=[1,2,3,4].find(n=>!done.includes(n))||4,b=$('#next');
+ const next=[1,2,3,4,5,6].find(n=>!done.includes(n)),b=$('#next');
  b.textContent=next===1?'Begin':'Module '+next;b.disabled=!unlocked(next);b.onclick=()=>go(next);
 }
 Object.entries(QUIZ).forEach(([n,q])=>$$('#svc .acc')[n-1].lastChild.insertAdjacentHTML('beforeend','<div class="quizlist">Quizzes (80% to pass): '+q[1].join(', ')+'</div>'));
